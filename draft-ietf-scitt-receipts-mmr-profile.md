@@ -963,7 +963,7 @@ IANA is requested to add the following entries for MMR_SHA256 to that registry:
 
 ### COSE Header Parameters
 
-IANA is requested to add the following entry to the "COSE Header Parameters" registry established by {{-COSE}}, in the Specification Required range:
+IANA is requested to add the following entry to the "COSE Header Parameters" registry ({{RFC9052}}, Section 11.1), in the Specification Required range:
 
 - Name: tree-size-2
 - Label: TBD_2
