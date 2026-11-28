@@ -128,7 +128,7 @@ The linearly addressed, position committing MMR defined in this document is spec
 - is deterministic and computable by any verifier from public inputs alone, and produces an output of a fixed size, which is the node value size; and
 - is collision resistant and second preimage resistant at a security strength of at least 128 bits, so that the node value size is at least 32 bytes.
 
-As Section 4.4.1 of {{-cose-receipts}} requires, each value in the "COSE Verifiable Data Structure Algorithms" registry that refers to this MMR identifies exactly one such `H`.
+As {{Section 4.4.1 of -cose-receipts}} requires, each value in the "COSE Verifiable Data Structure Algorithms" registry that refers to this MMR identifies exactly one such `H`.
 This document registers one value:
 
 | Name | Value | Hash algorithm | COSE algorithm | Node value size (bytes)
@@ -137,8 +137,8 @@ This document registers one value:
 {: #verifiable-data-structure-values align="left" title="Verifiable Data Structure Algorithms"}
 
 Other specifications MAY register further values for this MMR.
-Such a specification MUST name `H`, by its identifier in the "COSE Algorithms" registry ({{RFC9054}}) where it has one, and the node value size, MUST state that `H` meets the requirements above, and MUST register the inclusion proof (-1) and consistency proof (-2) entries in the "COSE Verifiable Data Structure Proofs" registry for its value, as Section 8.2.1 of {{-cose-receipts}} requires.
-It meets the requirements of Section 4.4.1 of {{-cose-receipts}} by normative reference to this document: the proof encodings are those of [Inclusion Proofs](#inclusion-proofs) and [Consistency Proof](#consistency-proof), and the algorithms of this document apply unchanged, with `H` and the node value size substituted.
+Such a specification MUST name `H`, by its identifier in the "COSE Algorithms" registry ({{RFC9054}}) where it has one, and the node value size, MUST state that `H` meets the requirements above, and MUST register the inclusion proof (-1) and consistency proof (-2) entries in the "COSE Verifiable Data Structure Proofs" registry for its value, as {{Section 8.2.1 of -cose-receipts}} requires.
+It meets the requirements of {{Section 4.4.1 of -cose-receipts}} by normative reference to this document: the proof encodings are those of [Inclusion Proofs](#inclusion-proofs) and [Consistency Proof](#consistency-proof), and the algorithms of this document apply unchanged, with `H` and the node value size substituted.
 
 The `vds` value in the protected header of a receipt fixes `H` and the node value size.
 The hash algorithm of the tree is declared only by the `vds` value.
@@ -164,7 +164,7 @@ A receipt of inclusion therefore binds the index of the node it proves whatever 
 
 ## Entries
 
-For a Signed Statement registered by a Transparency Service ({{RFC9943}}), the entry is the Signed Statement as registered, and `entry-digest` is the data-hash defined in Section 2.2 of {{-ccf-profile}}, computed with `H`: the digest of the COSE_Sign1 encoding with CBOR tag 18 retained (Section 6.1 of {{RFC9943}}) and an empty unprotected header map (Section 6.3 of {{RFC9943}}), other elements as submitted.
+For a Signed Statement registered by a Transparency Service ({{RFC9943}}), the entry is the Signed Statement as registered, and `entry-digest` is the data-hash defined in {{Section 2.2 of -ccf-profile}}, computed with `H`: the digest of the COSE_Sign1 encoding with CBOR tag 18 retained ({{Section 6.1 of RFC9943}}) and an empty unprotected header map ({{Section 6.3 of RFC9943}}), other elements as submitted.
 A verifier holding a Transparent Statement recovers these bytes as that section describes.
 With the same `H` the two profiles compute the same digest for the same registered Signed Statement: for MMR_SHA256, `entry-digest` equals the CCF_LEDGER_SHA256 data-hash.
 
@@ -356,7 +356,7 @@ Consistency proofs rely on this: a consistency path is the inclusion path of an 
 
 To verify that an entry, for SCITT a candidate Signed Statement, is in the tree, the verifier uses the value of its leaf: [leaf_value](#leafvalue) applied to the index, the ts-leaf-data of the proof and `entry-digest`, which the verifier computes from the bytes of the entry as [](#entries) describes.
 `entry-digest` MUST NOT be taken from the receipt.
-This defines how the inclusion proofs of this profile are consumed (Section 4.4.1 of {{-cose-receipts}}).
+This defines how the inclusion proofs of this profile are consumed ({{Section 4.4.1 of -cose-receipts}}).
 The verifier does not need to check that the index is that of a leaf; see [](#leaf-value-separation).
 
 Perform the following, in order.
@@ -516,12 +516,12 @@ protected-header-map = {
 tree-size-1 is not carried in the protected header: the verifier holds the tree size and accumulator it verifies consistency from, as described in [Verifying the Receipt of consistency](#verifying-the-receipt-of-consistency).
 A receipt of consistency under this profile that omits the protected tree-size-2 MUST be rejected.
 
-The protected header MUST be encoded as deterministic CBOR ({{RFC8949}}, Section 4.2.1): definite lengths only, arguments in shortest form, and keys sorted in the bytewise lexicographic order of their encodings.
+The protected header MUST be encoded as deterministic CBOR ({{Section 4.2.1 of RFC8949}}): definite lengths only, arguments in shortest form, and keys sorted in the bytewise lexicographic order of their encodings.
 The protected header map MUST occupy the whole of the protected header byte string.
 A verifier MUST reject a receipt whose protected header is not so encoded, contains duplicate labels, or contains bytes beyond the protected header map.
-A verifier MUST ignore protected header labels it does not recognise, whatever the type of their values, unless the label is listed in the crit header parameter ({{RFC9052}}, Section 3.1).
+A verifier MUST ignore protected header labels it does not recognise, whatever the type of their values, unless the label is listed in the crit header parameter ({{Section 3.1 of RFC9052}}).
 tree-size-2 need not be listed in crit; a receipt that omits it is rejected regardless.
-These requirements give the protected header a single encoding, so that a verifier can meet the duplicate-label prohibition of {{RFC9052}}, Section 9, by checking that labels strictly increase, without a general CBOR decoder.
+These requirements give the protected header a single encoding, so that a verifier can meet the duplicate-label prohibition of {{Section 9 of RFC9052}}, by checking that labels strictly increase, without a general CBOR decoder.
 
 The unprotected header for a consistency proof signature is:
 
@@ -552,7 +552,7 @@ A verifier that verifies from the empty tree takes the trusted `vds` value from 
 
 Trusted state advances only forwards.
 Step 4 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
-A verifier MAY nevertheless choose to accept such a receipt, for example after a ledger has re-issued receipts under new credentials following a key compromise ({{RFC9943}}, Section 9.4.2), but it MUST do so as a new verification from a trusted state at the size the receipt declares, discarding the state it previously held, and MUST NOT treat the receipt as a continuation of that state.
+A verifier MAY nevertheless choose to accept such a receipt, for example after a ledger has re-issued receipts under new credentials following a key compromise ({{Section 9.4.2 of RFC9943}}), but it MUST do so as a new verification from a trusted state at the size the receipt declares, discarding the state it previously held, and MUST NOT treat the receipt as a continuation of that state.
 
 Perform the following, in order.
 Verification fails if any step fails.
@@ -924,7 +924,7 @@ The rules for accepting such a receipt once a later state is held are given in [
 
 ## Hash algorithm
 
-A log uses one hash algorithm for its lifetime, as in Section 9 of {{RFC9162}}.
+A log uses one hash algorithm for its lifetime, as in {{Section 9 of RFC9162}}.
 Consistency verification carries origin peaks above the split and the right-peaks without rehashing them, so a verifier that does not compare the protected `vds` value with its trusted one can be left holding peaks computed with two hash algorithms.
 
 # IANA Considerations
@@ -943,7 +943,7 @@ Values for other hash algorithms may be registered by other specifications, as d
 
 ### COSE Verifiable Data Structure Proofs
 
-Section 8.2.1 of {{-cose-receipts}} requires each entry in the "COSE Verifiable Data Structure Algorithms" registry to have corresponding entries in the "COSE Verifiable Data Structure Proofs" registry.
+{{Section 8.2.1 of -cose-receipts}} requires each entry in the "COSE Verifiable Data Structure Algorithms" registry to have corresponding entries in the "COSE Verifiable Data Structure Proofs" registry.
 IANA is requested to add the following entries for MMR_SHA256 to that registry:
 
 | Verifiable Data Structure | Name | Label | CBOR Type | Description | Change Controller | Reference
