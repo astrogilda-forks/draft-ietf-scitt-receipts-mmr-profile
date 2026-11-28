@@ -260,6 +260,7 @@ And the methods:
 And the constraints:
 
 - `i <= c`
+- MMR(c+1) is complete, that is, `index_height(c+1)` is 0.
 
 We define `inclusion_proof_path` as
 
@@ -363,6 +364,7 @@ Perform the following, in order.
 Verification fails if any step fails.
 
 1. Decode the protected header. It MUST be deterministically encoded as required in [COSE Receipt of Consistency](#cose-receipt-of-consistency); the `vds` value MUST be one the verifier supports, see [Description of the Verifiable Data Structure](#description-of-the-verifiable-data-structure). Labels the verifier does not recognise are skipped.
+1. [index_height](#indexheight) of the index plus the length of the inclusion-path MUST NOT exceed 62, the greatest height of a peak ([](#conventions-and-definitions)).
 1. Apply [included_root](#includedroot) to the index, the value and the inclusion-path. The result is the peak the path implies.
 1. Set the COSE Sign1 payload to the bytes of that peak and verify the signature of the COSE Sign1.
 
