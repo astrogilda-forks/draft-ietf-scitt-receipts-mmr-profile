@@ -904,11 +904,6 @@ The ts-leaf-data of a leaf is carried in every receipt of inclusion for it, so a
 
 The security considerations of {{-cose-receipts}} apply.
 
-## Tree size of a receipt of inclusion
-
-A receipt of inclusion carries no tree size: it verifies in every later tree size, and alone does not tie the proven node to the history a verifier has established by receipts of consistency.
-A verifier that needs that tie checks the peak against a trusted accumulator, as [](#verifying-the-receipt-of-inclusion) describes.
-
 ## Leaf value separation
 
 Leaf values are separated from interior values by the length of their pre-images, not by a prefix as in {{RFC9162}}.
