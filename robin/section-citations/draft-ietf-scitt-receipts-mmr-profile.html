@@ -1922,7 +1922,7 @@ This protects against implementation errors where the signature is verified but 
 The empty tree, with tree size 0 and an empty accumulator, is a valid trusted state; see <span><a href="#the-empty-tree-as-trusted-state" class="internal xref">The empty tree as trusted state</a> (<a href="#the-empty-tree-as-trusted-state" class="auto internal xref">Section 12.3</a>)</span> for what verification from it establishes.
 A verifier that verifies from the empty tree takes the trusted <code>vds</code> value from the protected header of that receipt; it is thereafter part of the trusted state.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
 <p id="section-8.1-3">Trusted state advances only forwards.
-Step 3 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
+Step 4 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
 A verifier <span class="bcp14">MAY</span> nevertheless choose to accept such a receipt, for example after a ledger has re-issued receipts under new credentials following a key compromise (<span><a href="https://rfc-editor.org/rfc/rfc9943#section-9.4.2" class="relref">Section 9.4.2</a> of [<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>), but it <span class="bcp14">MUST</span> do so as a new verification from a trusted state at the size the receipt declares, discarding the state it previously held, and <span class="bcp14">MUST NOT</span> treat the receipt as a continuation of that state.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
 <p id="section-8.1-4">Perform the following, in order.
 Verification fails if any step fails.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
@@ -2531,7 +2531,7 @@ IANA is requested to add the following entries for MMR_SHA256 to that registry:<
           <h4 id="name-cose-header-parameters">
 <a href="#section-13.1.3" class="section-number selfRef">13.1.3. </a><a href="#name-cose-header-parameters" class="section-name selfRef">COSE Header Parameters</a>
           </h4>
-<p id="section-13.1.3-1">IANA is requested to add the following entry to the "COSE Header Parameters" registry established by <span>[<a href="#RFC9053" class="cite xref">RFC9053</a>]</span>, in the Specification Required range:<a href="#section-13.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-13.1.3-1">IANA is requested to add the following entry to the "COSE Header Parameters" registry (<span><a href="https://rfc-editor.org/rfc/rfc9052#section-11.1" class="relref">Section 11.1</a> of [<a href="#RFC9052" class="cite xref">RFC9052</a>]</span>), in the Specification Required range:<a href="#section-13.1.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-13.1.3-2.1">
               <p id="section-13.1.3-2.1.1">Name: tree-size-2<a href="#section-13.1.3-2.1.1" class="pilcrow">¶</a></p>
@@ -2601,10 +2601,6 @@ IANA is requested to add the following entries for MMR_SHA256 to that registry:<
 <dt id="RFC9052">[RFC9052]</dt>
         <dd>
 <span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Structures and Process"</span>, <span class="seriesInfo">STD 96</span>, <span class="seriesInfo">RFC 9052</span>, <span class="seriesInfo">DOI 10.17487/RFC9052</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9052">https://www.rfc-editor.org/rfc/rfc9052</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9053">[RFC9053]</dt>
-        <dd>
-<span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Initial Algorithms"</span>, <span class="seriesInfo">RFC 9053</span>, <span class="seriesInfo">DOI 10.17487/RFC9053</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9053">https://www.rfc-editor.org/rfc/rfc9053</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9942">[RFC9942]</dt>
         <dd>
