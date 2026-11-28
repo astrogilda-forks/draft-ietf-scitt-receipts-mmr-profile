@@ -1578,6 +1578,9 @@ Only the value of a leaf depends on ts-leaf-data, so a proof for an interior nod
 <li class="normal" id="section-5.1-7.1">
             <p id="section-5.1-7.1.1"><code>i &lt;= c</code><a href="#section-5.1-7.1.1" class="pilcrow">¶</a></p>
 </li>
+          <li class="normal" id="section-5.1-7.2">
+            <p id="section-5.1-7.2.1">MMR(c+1) is complete, that is, <code>index_height(c+1)</code> is 0.<a href="#section-5.1-7.2.1" class="pilcrow">¶</a></p>
+</li>
         </ul>
 <p id="section-5.1-8">We define <code>inclusion_proof_path</code> as<a href="#section-5.1-8" class="pilcrow">¶</a></p>
 <div class="lang-python sourcecode" id="section-5.1-9">
@@ -1693,10 +1696,13 @@ Verification fails if any step fails.<a href="#section-6.1-3" class="pilcrow">¶
             <p id="section-6.1-4.1.1">Decode the protected header. It <span class="bcp14">MUST</span> be deterministically encoded as required in <span><a href="#cose-receipt-of-consistency" class="internal xref">COSE Receipt of Consistency</a> (<a href="#cose-receipt-of-consistency" class="auto internal xref">Section 8</a>)</span>; the <code>vds</code> value <span class="bcp14">MUST</span> be one the verifier supports, see <span><a href="#description-of-the-verifiable-data-structure" class="internal xref">Description of the Verifiable Data Structure</a> (<a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>)</span>. Labels the verifier does not recognise are skipped.<a href="#section-6.1-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.1-4.2">
-            <p id="section-6.1-4.2.1">Apply <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> to the index, the value and the inclusion-path. The result is the peak the path implies.<a href="#section-6.1-4.2.1" class="pilcrow">¶</a></p>
+            <p id="section-6.1-4.2.1"><span><a href="#indexheight" class="internal xref">index_height</a> (<a href="#indexheight" class="auto internal xref">Section 10.1</a>)</span> of the index plus the length of the inclusion-path <span class="bcp14">MUST NOT</span> exceed 62, the greatest height of a peak (<a href="#conventions-and-definitions" class="auto internal xref">Section 2</a>).<a href="#section-6.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.1-4.3">
-            <p id="section-6.1-4.3.1">Set the COSE Sign1 payload to the bytes of that peak and verify the signature of the COSE Sign1.<a href="#section-6.1-4.3.1" class="pilcrow">¶</a></p>
+            <p id="section-6.1-4.3.1">Apply <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> to the index, the value and the inclusion-path. The result is the peak the path implies.<a href="#section-6.1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.1-4.4">
+            <p id="section-6.1-4.4.1">Set the COSE Sign1 payload to the bytes of that peak and verify the signature of the COSE Sign1.<a href="#section-6.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-6.1-5">It is recommended that implementations return a single boolean result for Receipt verification operations, to reduce the chance of accepting a valid signature over an invalid inclusion proof.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
