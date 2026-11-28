@@ -1301,9 +1301,6 @@ svg {
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.5">
                 <p id="section-toc.1-1.16.2.5.1"><a href="#appendix-B.5" class="auto internal xref">B.5</a>.  <a href="#name-ones_count" class="internal xref">ones_count</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.6">
-                <p id="section-toc.1-1.16.2.6.1"><a href="#appendix-B.6" class="auto internal xref">B.6</a>.  <a href="#name-trailing_zeros" class="internal xref">trailing_zeros</a></p>
-</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
@@ -2773,17 +2770,11 @@ leaf value at i = 7:
         </h3>
 <p id="appendix-B.5-1">Count of set bits.
 For example <code>ones_count(b101)</code> is 2<a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="trailingzeros">
-<section id="appendix-B.6">
-        <h3 id="name-trailing_zeros">
-<a href="#appendix-B.6" class="section-number selfRef">B.6. </a><a href="#name-trailing_zeros" class="section-name selfRef">trailing_zeros</a>
-        </h3>
-<div class="lang-python sourcecode" id="appendix-B.6-1">
+<div class="lang-python sourcecode" id="appendix-B.5-2">
 <pre>
-  (v &amp; -v).bit_length() - 1
-</pre><a href="#appendix-B.6-1" class="pilcrow">¶</a>
+  def ones_count(pos) -&gt; int:
+    return bin(pos).count("1")
+</pre><a href="#appendix-B.5-2" class="pilcrow">¶</a>
 </div>
 </section>
 </div>

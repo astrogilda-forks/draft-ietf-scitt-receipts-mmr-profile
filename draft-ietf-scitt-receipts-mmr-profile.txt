@@ -103,7 +103,6 @@ Table of Contents
      B.3.  bit_length
      B.4.  all_ones
      B.5.  ones_count
-     B.6.  trailing_zeros
    Appendix C.  Acknowledgments
    Authors' Addresses
 
@@ -1436,9 +1435,8 @@ B.5.  ones_count
 
    Count of set bits.  For example ones_count(b101) is 2
 
-B.6.  trailing_zeros
-
-     (v & -v).bit_length() - 1
+     def ones_count(pos) -> int:
+       return bin(pos).count("1")
 
 Appendix C.  Acknowledgments
 
