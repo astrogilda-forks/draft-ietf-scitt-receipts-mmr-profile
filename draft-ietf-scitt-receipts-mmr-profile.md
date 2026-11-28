@@ -28,7 +28,6 @@ normative:
   RFC8174:
   RFC8949:
   RFC9052:
-  RFC9053: COSE
   RFC9942: cose-receipts
   RFC9943:
   I-D.ietf-scitt-receipts-ccf-profile: ccf-profile
