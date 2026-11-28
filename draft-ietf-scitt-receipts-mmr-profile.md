@@ -1062,12 +1062,6 @@ For example `ones_count(b101)` is 2
     return bin(pos).count("1")
 ~~~~
 
-## trailing_zeros
-
-~~~~ python
-  (v & -v).bit_length() - 1
-~~~~
-
 # Acknowledgments
 
 {:numbered="false"}
