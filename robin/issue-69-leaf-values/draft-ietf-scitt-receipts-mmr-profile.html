@@ -1047,7 +1047,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Bryce &amp; Geater</td>
-<td class="center">Expires 31 May 2027</td>
+<td class="center">Expires 1 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1060,12 +1060,12 @@ svg {
 <dd class="internet-draft">draft-ietf-scitt-receipts-mmr-profile-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-27" class="published">27 November 2026</time>
+<time datetime="2026-11-28" class="published">28 November 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-31">31 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-01">1 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1102,7 +1102,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 31 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 1 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1324,7 +1324,7 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The COSE Receipts document <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> defines a common framework for defining different types of proofs, such as proof of inclusion, about verifiable data structures (VDS). For instance, inclusion proofs guarantee to a verifier that a given serializable element is recorded at a given state of the VDS, while consistency proofs are used to establish that an inclusion proof is still consistent with the new state of the VDS at a later time.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-1">The COSE Receipts document <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> defines a common framework for defining different types of proofs, such as proof of inclusion, about verifiable data structures (VDS). For instance, inclusion proofs guarantee to a verifier that a given serializable element is recorded in the VDS, while consistency proofs are used to establish that an inclusion proof is still consistent with the new state of the VDS at a later time.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">In this document, we define a new type of VDS: a post ordered binary merkle tree <span>[<a href="#KnuthTBT" class="cite xref">KnuthTBT</a>]</span> is, logically, the unique series of perfect binary merkle trees required to commit its leaves. Such structures are also commonly known as Merkle Mountain Ranges <span>[<a href="#PeterTodd" class="cite xref">PeterTodd</a>]</span>.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">Example,<a href="#section-1-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-1-4">
@@ -1674,7 +1674,9 @@ unprotected-header-map = {
 }
 </pre><a href="#section-6-6" class="pilcrow">¶</a>
 </div>
-<p id="section-6-7">The payload of an inclusion proof signature is the accumulator peak that commits the node, which <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> obtains.<a href="#section-6-7" class="pilcrow">¶</a></p>
+<p id="section-6-7">The payload of an inclusion proof signature is the accumulator peak that commits the node, which <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> obtains.
+A transparency service <span class="bcp14">MUST</span> sign a receipt of inclusion only for a peak of an accumulator it has signed in a receipt of consistency.
+It can do so by signing, with each receipt of consistency, a receipt of inclusion with an empty inclusion-path for each peak of that accumulator; replacing the inclusion proof of such a receipt gives a receipt of inclusion for any node under the peak.<a href="#section-6-7" class="pilcrow">¶</a></p>
 <p id="section-6-8">The payload <span class="bcp14">MUST</span> be detached.
 Detaching the payload forces verifiers to recompute the root from the inclusion proof,
 this protects against implementation errors where the signature is verified but the payload merkle root does not match the inclusion proof.<a href="#section-6-8" class="pilcrow">¶</a></p>
@@ -1684,6 +1686,8 @@ this protects against implementation errors where the signature is verified but 
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-verifying-the-receipt-of-in" class="section-name selfRef">Verifying the Receipt of inclusion</a>
         </h3>
 <p id="section-6.1-1">A receipt of inclusion proves that a value is the node of the tree at the index of the proof.
+It commits nothing outside the subtree under the peak its path implies: neither the tree size nor the entries before that subtree.
+Receipts of consistency whose accumulators include that peak commit both.
 Verification is the same for every node, leaf or interior.
 Consistency proofs rely on this: a consistency path is the inclusion path of an origin peak in the later tree, and <span><a href="#consistentroots" class="internal xref">consistent_roots</a> (<a href="#consistentroots" class="auto internal xref">Section 8.1.1</a>)</span> proves each origin peak by applying <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> to its node value.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.1-2">To verify that an entry, for SCITT a candidate Signed Statement, is in the tree, the verifier uses the value of its leaf: <span><a href="#leafvalue" class="internal xref">leaf_value</a> (<a href="#leafvalue" class="auto internal xref">Section 4.3</a>)</span> applied to the index, the ts-leaf-data of the proof and <code>entry-digest</code>, which the verifier computes from the bytes of the entry as <a href="#entries" class="auto internal xref">Section 4.1</a> describes.
@@ -2519,7 +2523,7 @@ IANA is requested to add the following entries for MMR_SHA256 to that registry:<
                 <td class="text-left" rowspan="1" colspan="1">inclusion proofs</td>
                 <td class="text-left" rowspan="1" colspan="1">-1</td>
                 <td class="text-left" rowspan="1" colspan="1">array (of bstr)</td>
-                <td class="text-left" rowspan="1" colspan="1">Proof of inclusion</td>
+                <td class="text-left" rowspan="1" colspan="1">Proof of inclusion under an accumulator peak</td>
                 <td class="text-left" rowspan="1" colspan="1">IETF</td>
                 <td class="text-left" rowspan="1" colspan="1">
                   <a href="#inclusion-proofs" class="auto internal xref">Section 5</a> of RFCthis</td>
