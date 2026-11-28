@@ -1234,19 +1234,16 @@ svg {
             <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
-                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-tree-size-of-a-receipt-of-i" class="internal xref">Tree size of a receipt of inclusion</a></p>
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-leaf-value-separation" class="internal xref">Leaf value separation</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
-                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-leaf-value-separation" class="internal xref">Leaf value separation</a></p>
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-declared-tree-sizes" class="internal xref">Declared tree sizes</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3">
-                <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-declared-tree-sizes" class="internal xref">Declared tree sizes</a></p>
+                <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-the-empty-tree-as-trusted-s" class="internal xref">The empty tree as trusted state</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.4">
-                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-the-empty-tree-as-trusted-s" class="internal xref">The empty tree as trusted state</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.5">
-                <p id="section-toc.1-1.12.2.5.1"><a href="#section-12.5" class="auto internal xref">12.5</a>.  <a href="#name-hash-algorithm" class="internal xref">Hash algorithm</a></p>
+                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-hash-algorithm" class="internal xref">Hash algorithm</a></p>
 </li>
             </ul>
 </li>
@@ -1558,8 +1555,6 @@ A verifier <span class="bcp14">MUST</span> reject a proof in which any such elem
 An absent ts-leaf-data is the empty byte string.
 A transparency service <span class="bcp14">MUST</span> omit ts-leaf-data when it is empty, so that an inclusion proof has one encoding.
 Only the value of a leaf depends on ts-leaf-data, so a proof for an interior node does not carry it.<a href="#section-5-3" class="pilcrow">¶</a></p>
-<p id="section-5-4">Note that the inclusion path for the index leads to a single permanent node in the tree.
-This node will initially be a peak in the accumulator, as the tree grows it will eventually be "buried" by a new peak.<a href="#section-5-4" class="pilcrow">¶</a></p>
 <div id="inclusionproofpath">
 <section id="section-5.1">
         <h3 id="name-inclusion_proof_path">
@@ -1693,7 +1688,7 @@ Consistency proofs rely on this: a consistency path is the inclusion path of an 
 <p id="section-6.1-2">To verify that an entry, for SCITT a candidate Signed Statement, is in the tree, the verifier uses the value of its leaf: <span><a href="#leafvalue" class="internal xref">leaf_value</a> (<a href="#leafvalue" class="auto internal xref">Section 4.3</a>)</span> applied to the index, the ts-leaf-data of the proof and <code>entry-digest</code>, which the verifier computes from the bytes of the entry as <a href="#entries" class="auto internal xref">Section 4.1</a> describes.
 <code>entry-digest</code> <span class="bcp14">MUST NOT</span> be taken from the receipt.
 This defines how the inclusion proofs of this profile are consumed (Section 4.4.1 of <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>).
-The verifier does not need to check that the index is that of a leaf; see <a href="#leaf-value-separation" class="auto internal xref">Section 12.2</a>.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+The verifier does not need to check that the index is that of a leaf; see <a href="#leaf-value-separation" class="auto internal xref">Section 12.1</a>.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
 <p id="section-6.1-3">Perform the following, in order.
 Verification fails if any step fails.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.1-4">
@@ -1927,7 +1922,7 @@ This protects against implementation errors where the signature is verified but 
         </h3>
 <p id="section-8.1-1">Verification accommodates verifying the result of a cumulative series of consistency proofs.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
 <p id="section-8.1-2">The verifier <span class="bcp14">MUST</span> hold, from a source it already trusts, the <code>vds</code> value, the tree size and the accumulator of the state it is verifying consistency from; these are referred to below as the trusted <code>vds</code> value, the trusted tree size and the trusted accumulator.
-The empty tree, with tree size 0 and an empty accumulator, is a valid trusted state; see <span><a href="#the-empty-tree-as-trusted-state" class="internal xref">The empty tree as trusted state</a> (<a href="#the-empty-tree-as-trusted-state" class="auto internal xref">Section 12.4</a>)</span> for what verification from it establishes.
+The empty tree, with tree size 0 and an empty accumulator, is a valid trusted state; see <span><a href="#the-empty-tree-as-trusted-state" class="internal xref">The empty tree as trusted state</a> (<a href="#the-empty-tree-as-trusted-state" class="auto internal xref">Section 12.3</a>)</span> for what verification from it establishes.
 A verifier that verifies from the empty tree takes the trusted <code>vds</code> value from the protected header of that receipt; it is thereafter part of the trusted state.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
 <p id="section-8.1-3">Trusted state advances only forwards.
 Step 3 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
@@ -2395,55 +2390,46 @@ The ts-leaf-data of a leaf is carried in every receipt of inclusion for it, so a
 <a href="#section-12" class="section-number selfRef">12. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
 <p id="section-12-1">The security considerations of <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> apply.<a href="#section-12-1" class="pilcrow">¶</a></p>
-<div id="tree-size-of-a-receipt-of-inclusion">
-<section id="section-12.1">
-        <h3 id="name-tree-size-of-a-receipt-of-i">
-<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-tree-size-of-a-receipt-of-i" class="section-name selfRef">Tree size of a receipt of inclusion</a>
-        </h3>
-<p id="section-12.1-1">A receipt of inclusion carries no tree size: it verifies in every later tree size, and alone does not tie the proven node to the history a verifier has established by receipts of consistency.
-A verifier that needs that tie checks the peak against a trusted accumulator, as <a href="#verifying-the-receipt-of-inclusion" class="auto internal xref">Section 6.1</a> describes.<a href="#section-12.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
 <div id="leaf-value-separation">
-<section id="section-12.2">
+<section id="section-12.1">
         <h3 id="name-leaf-value-separation">
-<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-leaf-value-separation" class="section-name selfRef">Leaf value separation</a>
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-leaf-value-separation" class="section-name selfRef">Leaf value separation</a>
         </h3>
-<p id="section-12.2-1">Leaf values are separated from interior values by the length of their pre-images, not by a prefix as in <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
+<p id="section-12.1-1">Leaf values are separated from interior values by the length of their pre-images, not by a prefix as in <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
 A leaf pre-image is <code>2N + 9</code> bytes and an interior pre-image is <code>2N + 8</code> bytes, so taking an interior node for a leaf, or a leaf for an interior node, requires a collision in <code>H</code>.
 Verification therefore needs no check that an index is that of a leaf: a leaf value at an interior index, or an interior node value at a leaf index, does not verify.
-A verifier that accepts <code>entry-digest</code> or a leaf value from the presenter of a receipt, instead of computing them from the entry, establishes only that some node is in the tree, not that the entry is.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
-<p id="section-12.2-2">The transparency service chooses <code>ts-leaf-data</code>, and its meaning is the transparency service's statement.
+A verifier that accepts <code>entry-digest</code> or a leaf value from the presenter of a receipt, instead of computing them from the entry, establishes only that some node is in the tree, not that the entry is.<a href="#section-12.1-1" class="pilcrow">¶</a></p>
+<p id="section-12.1-2">The transparency service chooses <code>ts-leaf-data</code>, and its meaning is the transparency service's statement.
 A different <code>ts-leaf-data</code> for a leaf gives a different tree.
-A receipt of consistency exposes that only to a verifier whose trusted tree size includes the leaf: a tree size that does not include the leaf does not commit it, so trees that differ only in later leaves are both consistent with it.<a href="#section-12.2-2" class="pilcrow">¶</a></p>
+A receipt of consistency exposes that only to a verifier whose trusted tree size includes the leaf: a tree size that does not include the leaf does not commit it, so trees that differ only in later leaves are both consistent with it.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="declared-tree-sizes">
-<section id="section-12.3">
+<section id="section-12.2">
         <h3 id="name-declared-tree-sizes">
-<a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-declared-tree-sizes" class="section-name selfRef">Declared tree sizes</a>
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-declared-tree-sizes" class="section-name selfRef">Declared tree sizes</a>
         </h3>
-<p id="section-12.3-1">The shape of a consistency proof does not fix tree-size-2 when there are right-peaks: a right-peak carries no height, so the same consistency paths and right-peaks complete the accumulator of every tree size that adds the same number of peaks.
-A verifier that takes tree-size-2 from the unprotected proof, or omits the comparison with the protected tree-size-2, lets the presenter choose the size it records, and the ledger's next receipt then fails against that state although the ledger has behaved correctly.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
+<p id="section-12.2-1">The shape of a consistency proof does not fix tree-size-2 when there are right-peaks: a right-peak carries no height, so the same consistency paths and right-peaks complete the accumulator of every tree size that adds the same number of peaks.
+A verifier that takes tree-size-2 from the unprotected proof, or omits the comparison with the protected tree-size-2, lets the presenter choose the size it records, and the ledger's next receipt then fails against that state although the ledger has behaved correctly.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="the-empty-tree-as-trusted-state">
-<section id="section-12.4">
+<section id="section-12.3">
         <h3 id="name-the-empty-tree-as-trusted-s">
-<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-the-empty-tree-as-trusted-s" class="section-name selfRef">The empty tree as trusted state</a>
+<a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-the-empty-tree-as-trusted-s" class="section-name selfRef">The empty tree as trusted state</a>
         </h3>
-<p id="section-12.4-1">Every accumulator is consistent with the empty tree.
+<p id="section-12.3-1">Every accumulator is consistent with the empty tree.
 A verifier that verifies from the empty tree places all of its trust in the signing key, the signed <code>vds</code> value and the signed tree-size-2; the hash algorithm and size it records are the signer's assertion, not values derived from a state it held.
-The rules for accepting such a receipt once a later state is held are given in <span><a href="#verifying-the-receipt-of-consistency" class="internal xref">Verifying the Receipt of consistency</a> (<a href="#verifying-the-receipt-of-consistency" class="auto internal xref">Section 8.1</a>)</span>.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
+The rules for accepting such a receipt once a later state is held are given in <span><a href="#verifying-the-receipt-of-consistency" class="internal xref">Verifying the Receipt of consistency</a> (<a href="#verifying-the-receipt-of-consistency" class="auto internal xref">Section 8.1</a>)</span>.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="hash-algorithm">
-<section id="section-12.5">
+<section id="section-12.4">
         <h3 id="name-hash-algorithm">
-<a href="#section-12.5" class="section-number selfRef">12.5. </a><a href="#name-hash-algorithm" class="section-name selfRef">Hash algorithm</a>
+<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-hash-algorithm" class="section-name selfRef">Hash algorithm</a>
         </h3>
-<p id="section-12.5-1">A log uses one hash algorithm for its lifetime, as in Section 9 of <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
-Consistency verification carries origin peaks above the split and the right-peaks without rehashing them, so a verifier that does not compare the protected <code>vds</code> value with its trusted one can be left holding peaks computed with two hash algorithms.<a href="#section-12.5-1" class="pilcrow">¶</a></p>
+<p id="section-12.4-1">A log uses one hash algorithm for its lifetime, as in Section 9 of <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
+Consistency verification carries origin peaks above the split and the right-peaks without rehashing them, so a verifier that does not compare the protected <code>vds</code> value with its trusted one can be left holding peaks computed with two hash algorithms.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
