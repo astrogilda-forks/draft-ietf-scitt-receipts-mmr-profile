@@ -1262,8 +1262,8 @@ Table of Contents
 13.1.3.  COSE Header Parameters
 
    IANA is requested to add the following entry to the "COSE Header
-   Parameters" registry ([RFC9052], Section 11.1), in the Specification
-   Required range:
+   Parameters" registry (Section 11.1 of [RFC9052]), in the
+   Specification Required range:
 
    *  Name: tree-size-2
 
@@ -1320,10 +1320,6 @@ Table of Contents
               Structures and Process", STD 96, RFC 9052,
               DOI 10.17487/RFC9052, August 2022,
               <https://www.rfc-editor.org/rfc/rfc9052>.
-
-   [RFC9053]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
-              Initial Algorithms", RFC 9053, DOI 10.17487/RFC9053,
-              August 2022, <https://www.rfc-editor.org/rfc/rfc9053>.
 
    [RFC9942]  Steele, O., Birkholz, H., Delignat-Lavaud, A., and C.
               Fournet, "CBOR Object Signing and Encryption (COSE)
