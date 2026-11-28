@@ -260,6 +260,7 @@ And the methods:
 And the constraints:
 
 - `i <= c`
+- MMR(c+1) is complete, that is, `index_height(c+1)` is 0.
 
 We define `inclusion_proof_path` as
 
