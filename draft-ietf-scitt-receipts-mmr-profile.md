@@ -28,7 +28,6 @@ normative:
   RFC8174:
   RFC8949:
   RFC9052:
-  RFC9053: COSE
   RFC9942: cose-receipts
   RFC9943:
   I-D.ietf-scitt-receipts-ccf-profile: ccf-profile
@@ -552,7 +551,7 @@ The empty tree, with tree size 0 and an empty accumulator, is a valid trusted st
 A verifier that verifies from the empty tree takes the trusted `vds` value from the protected header of that receipt; it is thereafter part of the trusted state.
 
 Trusted state advances only forwards.
-Step 3 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
+Step 4 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
 A verifier MAY nevertheless choose to accept such a receipt, for example after a ledger has re-issued receipts under new credentials following a key compromise ({{RFC9943}}, Section 9.4.2), but it MUST do so as a new verification from a trusted state at the size the receipt declares, discarding the state it previously held, and MUST NOT treat the receipt as a continuation of that state.
 
 Perform the following, in order.
@@ -955,7 +954,7 @@ IANA is requested to add the following entries for MMR_SHA256 to that registry:
 
 ### COSE Header Parameters
 
-IANA is requested to add the following entry to the "COSE Header Parameters" registry established by {{-COSE}}, in the Specification Required range:
+IANA is requested to add the following entry to the "COSE Header Parameters" registry ({{Section 11.1 of RFC9052}}), in the Specification Required range:
 
 - Name: tree-size-2
 - Label: TBD_2
