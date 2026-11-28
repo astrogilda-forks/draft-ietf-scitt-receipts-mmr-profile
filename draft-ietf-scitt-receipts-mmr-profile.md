@@ -1057,6 +1057,11 @@ Tests if all bits, from the most significant that is set, are 1, b0111 would be 
 Count of set bits.
 For example `ones_count(b101)` is 2
 
+~~~~ python
+  def ones_count(pos) -> int:
+    return bin(pos).count("1")
+~~~~
+
 ## trailing_zeros
 
 ~~~~ python
