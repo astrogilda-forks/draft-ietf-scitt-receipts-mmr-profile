@@ -245,9 +245,6 @@ An absent ts-leaf-data is the empty byte string.
 A transparency service MUST omit ts-leaf-data when it is empty, so that an inclusion proof has one encoding.
 Only the value of a leaf depends on ts-leaf-data, so a proof for an interior node does not carry it.
 
-Note that the inclusion path for the index leads to a single permanent node in the tree.
-This node will initially be a peak in the accumulator, as the tree grows it will eventually be "buried" by a new peak.
-
 ## inclusion_proof_path
 
 `inclusion_proof_path(i, c)` is used to produce the verification paths for inclusion proofs and consistency proofs.
