@@ -524,6 +524,14 @@ Table of Contents
    does so, the protected vds value MUST equal the vds value of the
    trusted accumulator.
 
+   A receipt of inclusion stays valid as the tree grows, and the check
+   above can be made against any trusted accumulator that commits to its
+   peak.  To make it against a later accumulator, a verifier first
+   verifies the receipt, then extends its path for the accumulator check
+   using a consistency proof from an accumulator containing the
+   receipt's peak, or data from any log replica, including its own,
+   without contacting the log.
+
 6.2.  included_root
 
    The algorithm included_root calculates the accumulator peak for the

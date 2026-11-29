@@ -1710,6 +1710,8 @@ Verification fails if any step fails.<a href="#section-6.1-3" class="pilcrow">¶
 <p id="section-6.1-5">It is recommended that implementations return a single boolean result for Receipt verification operations, to reduce the chance of accepting a valid signature over an invalid inclusion proof.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
 <p id="section-6.1-6">A verifier that holds a trusted tree size and accumulator can additionally check that the peak the path implies is one of the peaks of that accumulator, which ties the node to that tree size.
 When it does so, the protected <code>vds</code> value <span class="bcp14">MUST</span> equal the <code>vds</code> value of the trusted accumulator.<a href="#section-6.1-6" class="pilcrow">¶</a></p>
+<p id="section-6.1-7">A receipt of inclusion stays valid as the tree grows, and the check above can be made against any trusted accumulator that commits to its peak.
+To make it against a later accumulator, a verifier first verifies the receipt, then extends its path for the accumulator check using a consistency proof from an accumulator containing the receipt's peak, or data from any log replica, including its own, without contacting the log.<a href="#section-6.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="includedroot">
