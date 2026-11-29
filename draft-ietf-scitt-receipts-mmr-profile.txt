@@ -421,7 +421,8 @@ Table of Contents
 
 6.  COSE Receipt of Inclusion
 
-   The cbor representation of an inclusion proof is:
+   The cbor representation of the protected header of a receipt of
+   inclusion is:
 
    protected-header-map = {
      &(alg: 1) => int
