@@ -24,6 +24,6 @@ tree-size-2's job). Leaf n is SHA-256 of n as an 8-byte big-endian integer.
     python3 tools/check_python_blocks.py --check-vectors tools/known-answers.json
     python3 tools/check_python_blocks.py --write-vectors tools/known-answers.json
 
-The script reports what it cannot run as written: `ones_count` is described
-in prose only, so the script supplies it, and the `trailing_zeros` block is an
-expression rather than a function.
+The script supplies nothing but the `hashlib` module, which the blocks use
+without importing it. The check fails if a python block is not a function
+definition, or if the blocks call a function that none of them defines.

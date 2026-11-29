@@ -14,9 +14,10 @@ written, with two mechanical changes so the pseudocode runs:
     `if <cond>: raise ProofError(...)`, with `length(x)` read as `len(x)`.
     The rejections the text describes are therefore exercised, not skipped.
 
-Primitives the text describes only in prose are supplied by this script and
-reported (see PROSE_ONLY). A block that is an expression rather than a
-function definition is reported and not executed.
+Nothing else is supplied, apart from the hashlib module, which the blocks use
+without importing it. Every python block must be a function definition, and
+every function the blocks call must be defined by one of them; otherwise the
+check fails.
 """
 import argparse
 import hashlib
@@ -29,12 +30,13 @@ from pathlib import Path
 
 DRAFT = Path(__file__).resolve().parent.parent / "draft-ietf-scitt-receipts-mmr-profile.md"
 
-# Described in "Assumed bit primitives" without a python block.
-PROSE_ONLY = {"ones_count": lambda v: bin(v).count("1")}
-
 
 class ProofError(Exception):
     """A `-> ERROR` rejection from the pseudocode."""
+
+
+class DraftError(Exception):
+    """The draft's python cannot be run as written."""
 
 
 def extract_blocks(text):
@@ -72,20 +74,16 @@ def executable(src, line):
     return "\n".join(out)
 
 
-def load(draft=DRAFT, report=print):
+def load(draft=DRAFT):
     ns = {"hashlib": hashlib, "ProofError": ProofError}
-    skipped = []
+    not_defs = []
     for line, src in extract_blocks(Path(draft).read_text()):
         if not re.match(r"^\s*def\s", src):
-            skipped.append((line, src.strip()))
+            not_defs.append(str(line))
             continue
         exec(compile(executable(src, line), f"draft:{line}", "exec"), ns)
-    for name, fn in PROSE_ONLY.items():
-        if name not in ns:
-            ns[name] = fn
-            report(f"NOTE {name}: described in prose only; supplied by this script")
-    for line, src in skipped:
-        report(f"NOTE draft line {line}: not a function definition, not executed: {src}")
+    if not_defs:
+        raise DraftError("python blocks that are not function definitions, at draft lines " + ", ".join(not_defs))
     return ns
 
 
