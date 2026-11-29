@@ -917,22 +917,17 @@ The information below was last updated on 29 November 2026.
 A public transparency service at <https://sebbi.pro/scitt> follows SCRAPI and issues receipts under this document, as [reported on the SCITT list](https://mailarchive.ietf.org/arch/msg/scitt/xB_va3LmJMfsQhVnTe3jyPGVxqs/) by Justin Dobson on 21 November 2026.
 It implements draft-ietf-scitt-receipts-mmr-profile-00.
 Its test vectors, at <https://sebbi.pro/scitt/vectors.json>, cover 39 leaves, 139 inclusion cases, 13 consistency cases and 7 receipts.
+Xinghua Zhao re-ran the vectors with independent code ([report](https://mailarchive.ietf.org/arch/msg/scitt/yoX_Db-TwvU5TebSlObVal3Wdas/)), and Andre Neumann recomputed an inclusion path from the service and verified the signature over its peak ([report](https://mailarchive.ietf.org/arch/msg/scitt/JBY6uqAXSndz3dZ71HM9DQeiHFo/)).
 
 ## Forestrie
 
 Forestrie (<https://github.com/forestrie>) implements this document.
 
-## Test vectors and independent checks
+## Test vectors
 
 The working group repository runs the python blocks of this document as written, in CI, with `tools/check_python_blocks.py`.
 It compares their results with an independently built MMR, and checks the known-answer values in `tools/known-answers.json` (<https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/tree/main/tools>).
 Bassem Kudsi contributed the script and the values.
-
-Xinghua Zhao re-ran the sebbi.pro vectors with independent code, and [reported](https://mailarchive.ietf.org/arch/msg/scitt/yoX_Db-TwvU5TebSlObVal3Wdas/) that all 74 nodes, 139 inclusion paths and 7 receipts reproduce.
-Andre Neumann independently recomputed an inclusion path from the sebbi.pro service and [verified](https://mailarchive.ietf.org/arch/msg/scitt/JBY6uqAXSndz3dZ71HM9DQeiHFo/) the signature over the resulting peak.
-
-Bassem Kudsi and Laurent Lemonnier implemented the reference algorithms of draft-bryce-cose-receipts-mmr-profile-03, the individual draft that preceded this document, and reported their results on the SCITT list ([Bassem Kudsi](https://mailarchive.ietf.org/arch/msg/scitt/6EmJsQBZRYfhLLJl5UiSp-CILWk/), [Laurent Lemonnier](https://mailarchive.ietf.org/arch/msg/scitt/bcpxM82ilmNd-crXbuKwWdjs0qY/)).
-The issues they reported were addressed before draft-ietf-scitt-receipts-mmr-profile-00.
 
 # Privacy Considerations
 
