@@ -343,6 +343,9 @@ The payload of an inclusion proof signature is the accumulator peak that commits
 A transparency service MUST sign a receipt of inclusion only for a peak of an accumulator it has signed in a receipt of consistency.
 It can do so by signing, with each receipt of consistency, a receipt of inclusion with an empty inclusion-path for each peak of that accumulator; replacing the inclusion proof of such a receipt gives a receipt of inclusion for any node under the peak.
 
+In every receipt of inclusion, whether the transparency service or another party assembles it, the inclusion-proofs MUST be in increasing order of the position of the node each proves.
+The order is an encoding and interoperability requirement, not a condition for verifying any single inclusion proof.
+
 The payload MUST be detached.
 Detaching the payload forces verifiers to recompute the root from the inclusion proof,
 this protects against implementation errors where the signature is verified but the payload merkle root does not match the inclusion proof.
