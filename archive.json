@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T07:03:36.869931+00:00",
+  "timestamp": "2026-11-29T05:54:16.088501+00:00",
   "repo": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
   "labels": [
     {
@@ -422,9 +422,17 @@
       "labels": [],
       "body": "**Problem**\n\nThe unprotected header CDDL at [lines 216 to 228](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L216-L228) allows `inclusion-proofs = [ + inclusion-proof ]`, so several proofs may sit under one signature. Each proof produces one peak. In a multi-peak MMR two valid proofs can end at different peaks, but COSE_Sign1 has one payload. The text does not map proofs to candidate entries, does not require all results to be equal, and does not define a combined payload.\n\n**Raised by**\n\n[Anton Sokolov, 28 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/Jyy9yI2uTtB4RrDaGGi6E1YCUR0/) (section 2.2).\n\n**Suggested fix**\n\nEither require exactly one inclusion proof per receipt, or require that every proof in a receipt resolves to the same peak value, which is then the payload, and say how each proof pairs with its candidate entry.\n\n---\nRaised from the SCITT list reviews of the -03 text (main at 54b1b33). Line links are permalinks to that commit so they stay valid as fixes land.",
       "createdAt": "2026-09-19T13:34:52Z",
-      "updatedAt": "2026-09-19T13:34:52Z",
+      "updatedAt": "2026-11-28T18:14:39Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "The anticipated use for multiple inclusion-proofs in a single receipt is where a relying party asks for receipts for set of leaves. The relying party in that case knows the leaf values. I do see the association problem there though - as it stands this is down to the TS to define.\n\nThe receipt will only verify paths that produce the signed node. That by definition means all leaves are under the same peak. I don\u2019t think its necessary to require this, or conversely, explicitly state that verification applies to individual leaf values rather than the set as a whole. There is no difference, asside from representation, between multiple individual receipts, some of which verify and some which do not, and a single receipt with multiple inclusion paths where only some pass verification.\n\nTo help with the association of leaves to paths, we could add a normative requirement that where a reciept is provided for multiple entries, then the TS MUST assemble the receipt so that the inclusion-proof\u2019s are ordered by the position of the leaf they verify ?\n\nI think the general concernes from this great review are now addressed in the latest draft, particularly by #70 and #74 \n",
+          "createdAt": "2026-11-28T15:09:27Z",
+          "updatedAt": "2026-11-28T15:09:27Z"
+        }
+      ]
     },
     {
       "number": 31,
@@ -471,31 +479,39 @@
       "id": "I_kwDOO_kfWc8AAAABSHQ-bw",
       "title": "IANA and references - paired Proofs registry entries and Change Controller are missing",
       "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/33",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "robinbryce",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "**Problem**\n\nThe IANA section ([lines 632 to 651](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L632-L651)) requests only an entry in the COSE Verifiable Data Structure **Algorithms** registry. [RFC 9942 section 8.2.1](https://www.rfc-editor.org/rfc/rfc9942.html#section-8.2.1) says:\n\n> It is not permissible to assign points in the \"COSE Verifiable Data Structure Algorithms\" registry for which no corresponding entry in the \"COSE Verifiable Data Structure Proofs\" registry exists.\n\nThe existing `-1` (inclusion) and `-2` (consistency) Proofs rows apply to verifiable data structure 1 (RFC 9162) only. The registration templates in [section 8.2.2](https://www.rfc-editor.org/rfc/rfc9942.html#section-8.2.2) also require a Change Controller, which the draft omits. As written, IANA cannot action the request.\n\n**Raised by**\n\n[Michael Msebenzi, 25 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/HWPYQ8jQmXGF2Jrl-ZOBQARf08w/) (item A), [Anton Sokolov, 28 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/Jyy9yI2uTtB4RrDaGGi6E1YCUR0/) (section 2.3).\n\n**Suggested fix**\n\nAdd two Proofs registry requests:\n\n- Verifiable Data Structure: TBD_1; Name: inclusion proofs; Label: -1; CBOR Type: array (of bstr); Description: ...; Reference: this document; Change Controller: IETF\n- Verifiable Data Structure: TBD_1; Name: consistency proofs; Label: -2; CBOR Type: array (of bstr); Description: ...; Reference: this document; Change Controller: IETF\n\nand add \"Change Controller: IETF\" to the existing Algorithms request.\n\n---\nRaised from the SCITT list reviews of the -03 text (main at 54b1b33). Line links are permalinks to that commit so they stay valid as fixes land.",
       "createdAt": "2026-09-19T13:34:55Z",
-      "updatedAt": "2026-09-19T13:34:55Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-11-28T15:13:52Z",
+      "closedAt": "2026-11-28T15:13:52Z",
+      "comments": [
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "resolved by #63 ",
+          "createdAt": "2026-11-28T15:13:52Z",
+          "updatedAt": "2026-11-28T15:13:52Z"
+        }
+      ]
     },
     {
       "number": 34,
       "id": "I_kwDOO_kfWc8AAAABSHQ-oQ",
       "title": "IANA and references - normative references cite the superseded I-D and omit RFC 9052 and RFC 9162",
       "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/34",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "robinbryce",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "**Problem**\n\nThe normative references ([lines 26 to 30](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L26-L30)) cite `I-D.ietf-cose-merkle-tree-proofs`. That document was published as [RFC 9942](https://www.rfc-editor.org/rfc/rfc9942.html) in June 2026, and the -03 build still renders the I-D citation. In addition:\n\n- the draft uses COSE_Sign1 structures throughout but cites only RFC 9053 (algorithms), not [RFC 9052](https://www.rfc-editor.org/rfc/rfc9052.html) (structures and process);\n- [RFC 9942 section 4.4.1](https://www.rfc-editor.org/rfc/rfc9942.html#section-4.4.1) names RFC 9162 as the model registration, and the domain separation discussion needs [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html) as a reference, at least informatively.\n\n**Raised by**\n\n[Michael Msebenzi, 4 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/Gm7bYrkYM4BLx1LxVTMYQqgmjK0/) (item 1), [Michael Msebenzi, 25 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/HWPYQ8jQmXGF2Jrl-ZOBQARf08w/) (item 5), [Anton Sokolov, 28 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/Jyy9yI2uTtB4RrDaGGi6E1YCUR0/) (section 2.4).\n\n**Suggested fix**\n\nReplace the I-D reference with `RFC9942: cose-receipts`, add `RFC9052` as normative alongside `RFC9053`, and add `RFC9162` (informative or normative depending on how the domain separation issue is resolved).\n\n---\nRaised from the SCITT list reviews of the -03 text (main at 54b1b33). Line links are permalinks to that commit so they stay valid as fixes land.",
       "createdAt": "2026-09-19T13:34:56Z",
-      "updatedAt": "2026-09-30T09:35:03Z",
-      "closedAt": null,
+      "updatedAt": "2026-11-28T17:16:28Z",
+      "closedAt": "2026-11-28T17:16:28Z",
       "comments": [
         {
           "author": "robinbryce",
@@ -535,32 +551,48 @@
       "id": "I_kwDOO_kfWc8AAAABSHQ_tg",
       "title": "IANA and references - remove the inline hash-agility comment that contradicts the editor's note",
       "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/36",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "robinbryce",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "**Problem**\n\nThe `hash_pospair64` pseudocode at [line 550](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L550) contains the comment `# Note: Hash algorithm agility is tbd, this example uses SHA-256`. The IANA section's editor's note at [line 645](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L645) has since settled the approach: one SHA-256 identifier (`MMR_SHA256`) now, additional identifiers registered as separate values later. [line 105](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L105) already fixes `H` as SHA-256 normatively. The stale comment reads as if the question were still open in the algorithm itself.\n\n**Raised by**\n\n[Michael Msebenzi, 25 Aug 2026](https://mailarchive.ietf.org/arch/msg/scitt/HWPYQ8jQmXGF2Jrl-ZOBQARf08w/), \"on the one issue the minutes record as open\".\n\n**Suggested fix**\n\nDelete the comment at [line 550](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L550). Michael also asked for the agility decision to be moved from the editor's note into normative text. That is deliberately deferred pending working group input and is not part of this issue; the reply should go on-list.\n\n---\nRaised from the SCITT list reviews of the -03 text (main at 54b1b33). Line links are permalinks to that commit so they stay valid as fixes land.",
       "createdAt": "2026-09-19T13:34:58Z",
-      "updatedAt": "2026-09-19T13:34:58Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-11-28T15:14:21Z",
+      "closedAt": "2026-11-28T15:14:21Z",
+      "comments": [
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "resolved by #63 ",
+          "createdAt": "2026-11-28T15:14:21Z",
+          "updatedAt": "2026-11-28T15:14:21Z"
+        }
+      ]
     },
     {
       "number": 37,
       "id": "I_kwDOO_kfWc8AAAABSHQ_-Q",
       "title": "Editorial - typos not covered by PR #12",
       "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/37",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "robinbryce",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "**Problem**\n\nPR #12 (issue #6) fixes the five editorial nits raised on-list: the two \"inclusion proof\" headings that should say consistency, `consistency_proof_path` versus `consistency_proof_paths`, \"tres-size-2\" and the doubled \"the the\". Checking the same text turned up a few more that PR #12 does not touch:\n\n- [line 113](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L113): \"This documents extends\" should be \"This document extends\".\n- [line 230](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L230): \"nodes inclusion\" should be \"node's inclusion\".\n- [line 240](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L240): \"the verifiers applies\" should be \"the verifier applies\".\n- [line 620](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/54b1b33a5b0f63ae263067a2111584eec732d3cb/draft-bryce-cose-receipts-mmr-profile.md#L620): double space.\n\n**Suggested fix**\n\nFix these alongside or after merging PR #12.\n\n---\nRaised from the SCITT list reviews of the -03 text (main at 54b1b33). Line links are permalinks to that commit so they stay valid as fixes land.",
       "createdAt": "2026-09-19T13:34:59Z",
-      "updatedAt": "2026-09-19T13:34:59Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-11-28T15:12:59Z",
+      "closedAt": "2026-11-28T15:12:59Z",
+      "comments": [
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "resolved by #70 ",
+          "createdAt": "2026-11-28T15:12:59Z",
+          "updatedAt": "2026-11-28T15:12:59Z"
+        }
+      ]
     },
     {
       "number": 38,
@@ -710,24 +742,32 @@
       "labels": [],
       "body": "**Problem**\n\nNothing runs the 15 python blocks in the draft, and there are no known answer values.\n\nI transcribed main (cd250ea) with the `all_ones` fix from #56 and the append convention from #55 and ran it on a 256 leaf tree.\n\n- `index_height` matches the structural height everywhere; MMR(n) is complete iff `index_height(n) == 0`\n- [`included_root`](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/cd250eaf5b9d8bc72feac91b08bb2b28093ba239/draft-bryce-cose-receipts-mmr-profile.md#L269-L303) over [`inclusion_proof_path`](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/cd250eaf5b9d8bc72feac91b08bb2b28093ba239/draft-bryce-cose-receipts-mmr-profile.md#L158-L198) returns the right peak for every node at every complete size\n- [`consistent_roots`](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/cd250eaf5b9d8bc72feac91b08bb2b28093ba239/draft-bryce-cose-receipts-mmr-profile.md#L480-L540) verifies all 32896 pairs of complete sizes, including from 0\n- no other index verifies a node value with its own path, even with the verifier's integers wrapping at 2^64.\n\nTwo gaps:\n\n- [`inclusion_proof_path`](https://github.com/robinbryce/draft-bryce-cose-receipts-mmr-profile/blob/cd250eaf5b9d8bc72feac91b08bb2b28093ba239/draft-bryce-cose-receipts-mmr-profile.md#L139-L156) only requires `i <= c`. For incomplete c+1 it returns a path through nodes that don't exist. Needs the precondition #56 gave `peaks`.\n- no bound on inclusion path length at the verifier. With g <= 62 from #56, anything over `62 - index_height(index)` can be rejected before hashing.\n\n**Suggested fix**\n\n1. A CI script that extracts the python blocks, loads them as a module and runs the checks above plus the `# if ... -> ERROR` rejections in `consistent_roots`.\n2. Same script emits an informative appendix: node values for MMR(39), one proof of each kind, one receipt of each kind in diagnostic notation.\n3. The two one-liners, after #55 and #56.\n",
       "createdAt": "2026-10-01T21:30:13Z",
-      "updatedAt": "2026-10-01T21:38:34Z",
+      "updatedAt": "2026-11-28T17:55:47Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks again for such a careful report. Running the algorithms over every size made both gaps easy to see.\n\nBoth are now fixed on main by #80:\n\n- `inclusion_proof_path` now requires MMR(c+1) to be complete, as `peaks` does ([line 263](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/a115fac6f9c7e79187ed8b28d9a8947381542691/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L263)). It constrains only `c`, so interior nodes stay provable at every complete size.\n- A verifier now rejects a receipt of inclusion when the height of its index plus the length of its inclusion-path exceeds 62, before any hashing ([line 367](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/a115fac6f9c7e79187ed8b28d9a8947381542691/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L367)). I wrote it as a sum rather than `62 - index_height(index)` so that it can't wrap for an index of height 63.\n\nI'm keeping this issue open for the CI script and known answers (suggested fixes 1 and 2), which #66 is taking forward.\n\nMade with little helpers\n",
+          "createdAt": "2026-11-28T17:55:46Z",
+          "updatedAt": "2026-11-28T17:55:46Z"
+        }
+      ]
     },
     {
       "number": 67,
       "id": "I_kwDOO_kfWc8AAAABhXdcNg",
       "title": "Section 7.1 refers to step 3 where step 4 is meant",
       "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/67",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "b7n0de",
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [],
       "body": "In [Section 7.1 of -00](https://www.ietf.org/archive/id/draft-ietf-scitt-receipts-mmr-profile-00.html#section-7.1), the paragraph \"Trusted state advances only forwards\" says that step 3 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size. In the numbered steps, that is step 4 (\"tree-size-1 of the first consistency-proof MUST equal the trusted tree size\"); step 3 compares the protected tree-size-2.\n\n### Proposed fix\n\n\"Step 4 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, \u2026\"\n\nAssisted by little helpers.",
       "createdAt": "2026-11-21T20:44:06Z",
-      "updatedAt": "2026-11-21T20:44:06Z",
-      "closedAt": null,
+      "updatedAt": "2026-11-28T17:16:26Z",
+      "closedAt": "2026-11-28T17:16:26Z",
       "comments": []
     },
     {
@@ -794,15 +834,15 @@
       "id": "I_kwDOO_kfWc8AAAABiMk0kg",
       "title": "Leaf value for a registered SCITT Signed Statement is not defined (follow-up to #26)",
       "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "bassem0001",
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [],
       "body": "**Problem**\n\n#26 was closed with the leaf pre-image `x` left to the application (-00 Sections 5.1, 8.2, 10, 11.2). That suits the profile's verifier, which starts from a node value. A SCITT relying party starts from a Signed Statement and has to derive that value itself. `vds` fixes `H` but not `x`, so checking a Receipt from an MMR_SHA256 service needs a per-service leaf rule that no specification or signed field supplies. RFC 9942 Section 4.4.1 requires a profile to define how its proofs are consumed. The CCF profile (-06, Sections 2.2 and 3.2) does this down to the Signed Statement bytes; the digest \"MUST NOT be taken from the receipt\".\n\n**Raised by**\n\nJustin Dobson (SCITT list, 21 Nov 2026) asked that 11.2 give one concrete leaf form. Andre Neumann (24 Nov 2026) verified the path and signature of a Receipt from Justin's public log but could not derive the leaf from the logged record until Justin posted the rule. That log's entries are not Signed Statements; the point is that the rule travelled out of band.\n\n**Suggested fix**\n\n1. Minimum (Justin's request): 11.2 gives one worked form as an informative example, e.g. his `H(0x00 || tag || position as 8 bytes BE || entry digest)`, with a known-answer value. I can add the vector to `tools/known-answers.json` once #66 lands. This alone does not solve the problem above.\n2. Add a rule for SCITT to 5.1: for a registered Signed Statement, `x` is the COSE_Sign1 with tag 18 (RFC 9943 Section 6.1) and an empty unprotected header (Section 6.3), other elements as submitted; the verifier computes `H(x)` itself. `H(x)` is what CCF calls data-hash; here it is the leaf value. For MMR_SHA256 such an `x` is longer than the 72-byte interior pre-image (the signature alone is at least 64 bytes), which meets 11.2's advice. It does not bind the position on an empty path; the accumulator check in 5.1 remains.\n3. If services keep their own leaf forms: identify the form by a protected header parameter listed in `crit`, so a verifier can report \"unknown leaf rule\" rather than \"not included\".\n\n2 and 3 are design changes for the WG to decide.\n\n---\nSection numbers refer to draft-ietf-scitt-receipts-mmr-profile-00.\n",
       "createdAt": "2026-11-24T19:36:53Z",
-      "updatedAt": "2026-11-26T05:16:09Z",
-      "closedAt": null,
+      "updatedAt": "2026-11-28T15:12:01Z",
+      "closedAt": "2026-11-28T15:12:01Z",
       "comments": [
         {
           "author": "b7n0de",
@@ -838,8 +878,38 @@
           "body": "Thanks, Konrad. That works for me: mandatory, integer from a registry or a text value.\n\nOne consequence: if it's mandatory, I'd leave it out of `crit`, like tree-size-2 in Section 7. A receipt without it is rejected anyway, and `crit` would only make -00 5.1 verifiers reject receipts they verify correctly. A verifier that knows the label but not the value rejects the receipt and reports the leaf rule as unknown.\n\n@robinbryce, does mandatory without `crit` work for you? I'll open a PR on that basis; easy to adjust in review.",
           "createdAt": "2026-11-26T05:16:09Z",
           "updatedAt": "2026-11-26T05:16:09Z"
+        },
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks Bassem and Konrad. Rather than answer in the abstract I've opened #70 with concrete text, for review. It takes fix 2 and folds fix 3 into the leaf itself:\n\n```\nx = 0x00 || pos || H(ts-leaf-data) || entry-digest\n```\n\nHow it meets what was reported here:\n\n- **One leaf rule, nothing out of band.** The profile fixes `x` for every leaf, and an appendix gives MMR_SHA256 known answers, as Justin asked. A verifier starts from the Signed Statement, the step Andre could not take until the rule was posted. Bassem, once #66 lands those values can move into `tools/known-answers.json`.\n- **Consuming the proof (RFC 9942 \u00a74.4.1).** The verifier computes `entry-digest` from the statement and must not take it from the receipt. Otherwise verification is unchanged and the same for every node, leaf or interior, which consistency proofs rely on.\n- **The empty path.** With `pos` in every leaf, every node binds its position. The empty-path caveats and special cases come out of the draft rather than being added to it.\n\n**CCF alignment.** `entry-digest` is the CCF profile's data-hash (\u00a72.2, cited normatively), computed with the `H` of `vds`. For SHA-256 a registered statement has the same digest under both of SCITT's tree profiles, which is also the identifier Konrad's draft asks for in \u00a74.5. The leaf has CCF's shape too, `internal-transaction-hash || HASH(internal-evidence) || data-hash`: service data carried in the proof and hashed by the verifier, then a digest the verifier computes itself.\n\n**On `leaf-form`, mandatory and `crit`.** With `x` fixed there is no rule left to identify, so #70 doesn't add `leaf-form`. What varies between services is data, `ts-leaf-data`, carried in the proof and committed by the leaf. A header can't carry it, because a receipt is signed after the append, possibly many times. An optional `ts-leaf-data-type`, with content type syntax so no new registry is needed, can describe it for relying parties that interpret it. Verification never reads it, so it needn't be mandatory or in `crit`.\n\n**An example.** I maintain the Forestrie project as an example implementation, and I use `ts-leaf-data` in that implementation as follows. It is `0x01 || idtimestamp` ([source](https://github.com/forestrie/arbor/blob/c7134d766f2201462086e05767a4a4fb1c8411c1/services/ranger/src/committer/committer.go#L254-L257)), where the idtimestamp is a time-ordered, unique, monotonic identifier the sequencer mints at append ([source](https://github.com/forestrie/arbor/blob/c7134d766f2201462086e05767a4a4fb1c8411c1/services/ranger/src/committer/committer.go#L165)). Committed in the leaf, it makes the registration time verifiable offline from the receipt alone. A relying party can check that a key, endorsement or delegation was valid *when the statement was registered*, so receipts keep verifying after keys expire, and time order within a log becomes auditable. That depends on a sequencer that mints such identifiers, which not every service has or wants. So the draft defines the slot and leaves its contents to the service; a service with nothing to add leaves it empty. A prototype in that implementation computes the whole leaf, including `pos` ([source](https://github.com/forestrie/arbor/blob/c7134d766f2201462086e05767a4a4fb1c8411c1/services/ranger/src/committer/committer.go#L253-L265)). It uses the index at which each entry is finally stored, including when a batch crosses a storage boundary ([source](https://github.com/forestrie/arbor/blob/c7134d766f2201462086e05767a4a4fb1c8411c1/services/ranger/src/committer/committer.go#L170-L194)), and it reproduces the appendix values (forestrie/arbor#133).\n",
+          "createdAt": "2026-11-26T13:17:17Z",
+          "updatedAt": "2026-11-26T13:17:17Z"
+        },
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks all, closing after merging #70. please re-open if there are residual concernes",
+          "createdAt": "2026-11-28T15:12:01Z",
+          "updatedAt": "2026-11-28T15:12:01Z"
         }
       ]
+    },
+    {
+      "number": 72,
+      "id": "I_kwDOO_kfWc8AAAABjTSDZg",
+      "title": "inclusion proofs commit position and value only, not tree prefix",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/72",
+      "state": "CLOSED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "**Problem**\n\nA receipt of inclusion in this profile signs one accumulator peak: the root of the perfect subtree that holds the proven node. Every node value commits its position ([pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70) extends this to leaves), so the signature binds the index and value of the proven node, and the receipt stays valid as the tree grows and the peak is buried. It commits nothing outside that subtree: neither the tree size nor the entries before the subtree. In a 12-leaf tree, the peak over leaves 8 to 11 has the same value whatever leaves 0 to 7 hold.\n\nA receipt of inclusion for RFC9162_SHA256 ([RFC 9942, Section 5.2.1](https://www.rfc-editor.org/rfc/rfc9942.html#section-5.2.1)) signs the root of the whole tree instead, which commits every leaf and the tree size.\n\n**What is and is not lost**\n\nThe profile already combines receipts of inclusion with receipts of consistency, whose signed accumulators commit the tree size and every entry. Together they give the properties an RFC 9162 receipt gives, with one gap: nothing requires that an accumulator covering the earlier entries has been signed before a peak is. A log could sign a peak, then choose the entries before its subtree afterwards, without ever signing two values for one node, so no receipt of consistency would show a conflict. An entry registered later could then appear before one that already has a receipt.\n\n**Suggested fix**\n\n1. Say in \"Verifying the Receipt of inclusion\" what a receipt of inclusion commits, and that receipts of consistency whose accumulators include the peak commit the tree size and the earlier entries.\n2. Require a transparency service to sign a receipt of inclusion only for a peak of an accumulator it has signed in a receipt of consistency. Signing an empty-path receipt of inclusion for each peak with each receipt of consistency meets this and keeps receipts self-servable: the inclusion proof is in the unprotected header, so replacing it gives a receipt of inclusion for any node under the peak.\n3. Drop \"at a given state of the VDS\" from the Introduction, which claims more than a receipt of inclusion commits, and describe the inclusion proofs entry for IANA as proof of inclusion under an accumulator peak. The name \"inclusion proofs\" and label -1 stay: [RFC 9942, Section 4.2](https://www.rfc-editor.org/rfc/rfc9942.html#section-4.2) makes proof types specific to each verifiable data structure.\n\nA pull request with this text follows, stacked on pull request 70.\n\nRelated: [issue 68](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/68), checking an older receipt of inclusion against a later trusted accumulator after its peak is buried.\n",
+      "createdAt": "2026-11-28T11:14:18Z",
+      "updatedAt": "2026-11-28T14:16:01Z",
+      "closedAt": "2026-11-28T14:16:01Z",
+      "comments": []
     }
   ],
   "pulls": [
@@ -2166,7 +2236,7 @@
       "labels": [],
       "body": "Addresses #58 (the CI script and known-answer values; the two one-line fixes are left to separate PRs).\n\n`tools/check_python_blocks.py` extracts every python block from the draft and runs it against an MMR built independently (standard library only). Against `main` (f1320c0), at 256 leaves:\n\n- `add_leaf_hash` builds the same node values as the reference;\n- `index_height` matches the structural height, and `index_height(n) == 0` exactly when MMR(n) is complete;\n- `peaks`, `leaf_count` and `mmr_size_for_leaf_count` match;\n- `inclusion_proof_path` + `included_root` prove every node to its peak at every complete size (64,767 pairs);\n- `consistency_proof_paths` + `consistent_roots` complete the target accumulator for all 32,896 pairs of complete sizes, including from 0;\n- the `# if ... -> ERROR` comments in `consistent_roots` are run as checks, and each rejection must fire at its own line.\n\n`tools/known-answers.json` holds values computed by the blocks: the nodes of MMR(39), inclusion proofs (including empty paths), consistency proofs (from 0, several origin peaks, an origin peak above the split), and the confusable target sizes from the 26 Sep note (7 \u2192 8 read as 10; 7 \u2192 16 read as 18 and 22), where the fold accepts and only the signed tree-size-2 rejects. A workflow runs it on changes to the draft or `tools/`; `make check-python` runs it locally.\n\nThings the script found while running the blocks as written:\n\n1. `ones_count` is described in prose only (Assumed bit primitives), so the script supplies `bin(v).count(\"1\")`. A one-line python block would let the text run as-is.\n2. The `trailing_zeros` block is an expression, not a function, so it is not executed. Nothing else calls it.\n3. Still open on `main`, as #58 notes: `inclusion_proof_path` only requires `i <= c`. At incomplete sizes, up to 32 leaves, 258 (node, size) pairs give a path that proves a node not yet in the tree (for example node 0 at size 2 proves node 2).\n4. Still open: no bound on the inclusion path length at the verifier.\n\nMutation-checked: breaking `all_ones`, swapping the operand order in `included_root`, or deleting either of two `-> ERROR` lines makes the check fail (a non-terminating block fails after a time limit rather than hanging CI).\n",
       "createdAt": "2026-11-15T18:21:57Z",
-      "updatedAt": "2026-11-16T12:36:47Z",
+      "updatedAt": "2026-11-28T18:03:12Z",
       "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
       "baseRefName": "main",
       "baseRefOid": "f1320c0d631fa916098aefb80c7ed8fa6c9246cf",
@@ -2184,6 +2254,20 @@
           "body": "Thanks, Robin. Before merging, could you approve the two pending workflow runs? GitHub holds them for PRs from forks, so the new check hasn't run on the PR yet. Happy to fix anything it turns up.",
           "createdAt": "2026-11-16T12:36:46Z",
           "updatedAt": "2026-11-16T12:36:46Z"
+        },
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks for the nudge, and sorry for the delay. I've approved the two runs, and both pass: the python-blocks check and the draft build. They ran against `main` as it was when you opened the PR (f1320c0), so they don't yet cover the rename, #69 or #78. I'll approve the run on your next push.\n",
+          "createdAt": "2026-11-28T17:10:53Z",
+          "updatedAt": "2026-11-28T17:10:53Z"
+        },
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "> Thanks, Robin. Before merging, could you approve the two pending workflow runs? GitHub holds them for PRs from forks, so the new check hasn't run on the PR yet. Happy to fix anything it turns up.\n\nI think I did that and it worked ?",
+          "createdAt": "2026-11-28T18:03:12Z",
+          "updatedAt": "2026-11-28T18:03:12Z"
         }
       ],
       "reviews": [
@@ -2199,8 +2283,561 @@
           "createdAt": "2026-11-16T12:01:38Z",
           "updatedAt": "2026-11-16T12:01:38Z",
           "comments": []
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4iJpA",
+          "commit": {
+            "abbreviatedOid": "ab0c398"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-11-28T16:35:25Z",
+          "updatedAt": "2026-11-28T16:35:25Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4oUKg",
+          "commit": {
+            "abbreviatedOid": "ab0c398"
+          },
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "state": "CHANGES_REQUESTED",
+          "body": "Thanks again for this. The CI coverage is exactly what #58 asked for. Before it merges I'd like the script to stop supplying anything itself, and it needs rebasing onto two changes that landed after f1320c0.\n\n**`ones_count`.** You're right that the text should run as written. #78 adds a python block for `ones_count` under \"Assumed bit primitives\" and removes the `trailing_zeros` section, since nothing calls it. Once that's merged, could you:\n- remove `PROSE_ONLY`, so a primitive the draft calls but doesn't define fails the check;\n- make a python block that isn't a function definition a failure rather than a note, so every python block in the draft stays runnable.\n\n**Rename.** The draft is now `draft-ietf-scitt-receipts-mmr-profile.md` (a95a513). `DRAFT`, the workflow `paths:` filters, `tools/README.md` and the `known-answers.json` description still name the old file. So the check fails on the merge commit, and after merge it wouldn't trigger on edits to the draft.\n\n**Leaf values.** #69 now defines the value of every leaf (`leaf_value`: a zero byte, the position, `H(ts-leaf-data)`, `entry-digest`). The vectors use SHA-256 of the 8-byte index as each leaf, which no log following the draft would produce. Could the vectors build their leaves with the draft's `leaf_value` (for example with empty ts-leaf-data, as in \"Leaf value examples\") and be regenerated? That also exercises the `leaf_value` block. The MMR checks themselves look unaffected, since `add_leaf_hash` takes the leaf value directly.\n\nI'll approve the workflow run when you push. Items 3 and 4 in your description stay on #58, and I'll take them separately.\n",
+          "createdAt": "2026-11-28T17:03:37Z",
+          "updatedAt": "2026-11-28T17:03:37Z",
+          "comments": []
         }
       ]
+    },
+    {
+      "number": 70,
+      "id": "PR_kwDOO_kfWc8AAAABSGmCFw",
+      "title": "Define the value of every leaf, binding its position",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change the profile defines the value of every leaf. A relying party can check a receipt of inclusion starting from the Signed Statement it holds, with no leaf rule supplied out of band. Receipts of inclusion stay defined, and verified the same way, for every node, leaf or interior. This addresses [issue 69](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69), which notes that -00 leaves the leaf value of a registered SCITT Signed Statement to the application.\n\n## The leaf\n\n```\nx = 0x00 || pos || H(ts-leaf-data) || entry-digest        f = H(x)\n```\n\n- **`0x00`** is one zero byte. It makes `x` one byte longer than any interior pre-image, which is what separates leaves from interior nodes (see Hash agility below).\n- **`pos`** is the one-based position `i + 1`, as 8 bytes big-endian, the same encoding interior nodes already hash. Every node value now binds its position, leaves included, so an empty inclusion path binds the index like any other.\n- **`entry-digest`**, for a registered SCITT Signed Statement, is the data-hash defined in Section 2.2 of the [CCF profile](https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-ccf-profile/), computed with the `H` of the `vds` value. That is the digest of the COSE_Sign1 with tag 18 retained and an empty unprotected header ([RFC 9943](https://www.rfc-editor.org/rfc/rfc9943.html) Sections 6.1 and 6.3), other elements as submitted.\n  - The verifier computes it and MUST NOT take it from the receipt, as the CCF profile requires.\n  - For MMR_SHA256 it equals the CCF_LEDGER_SHA256 data-hash of the same statement, so the two profiles converge on one statement digest.\n  - The CCF profile and RFC 9943 become normative references. Whether the CCF profile should instead be informative is open; see Points for review.\n  - Other applications of the profile define their entry as a byte string.\n- **`ts-leaf-data`** is bytes the transparency service fixes when it appends the leaf, possibly empty, that the profile does not define.\n  - They travel in the inclusion proof, as an optional third element that is omitted when they are empty, and are hashed without being interpreted. This is the role `internal-evidence` plays in the CCF leaf, `internal-transaction-hash || HASH(internal-evidence) || data-hash`.\n  - They cannot be a header parameter. A receipt is signed after the leaf is appended, possibly many times, and its header parameters are asserted at that signing, while a value in `x` is set at the append and committed by the root of every tree size that includes the leaf.\n  - The profile adds no header parameter for their type, for the same reason. A transparency service that wants them to identify their own format can begin them with a type or version byte, which is committed with the rest of the leaf.\n\n## Eight commits, each reviewable alone\n\nLater commits revise earlier ones in review; the rest of this description gives the net change against `main`.\n\n1. **Define the value of every leaf, binding its position.**\n   - Adds the Leaf Values section, with a `leaf_value` python block in the style of `hash_pospair64`.\n   - Adds the `ts-leaf-data` proof element, a `ts-leaf-data-type` header with its IANA entry (removed again by the seventh commit), and an appendix of example MMR_SHA256 values.\n   - Updates the privacy and security considerations. The security consideration \"Tree size of a receipt of inclusion\" drops its advice to put the position in the entry, and \"Leaf commitment scheme\" becomes \"Leaf value separation\".\n   - `add_leaf_hash` gains a rule: an implementation that retries an append, or races another writer for the index, MUST recompute `f` for the index where the leaf finally lands.\n2. **Drop the empty-path special cases that position binding removes.** Every node value now binds its position, so this is stated once, in Leaf Values, and the text that existed only because a leaf did not bind its index goes:\n   - The payload of a receipt of inclusion is the peak that commits the node, with no separate empty-path case.\n   - The check against a trusted accumulator only needs the peak to be one of its peaks. -00 had to match \"the accumulator peak for the index\", both to fix the path length and to bind the index on an empty path.\n   - The security consideration \"Tree size of a receipt of inclusion\" no longer mentions the empty path. It points to the trusted accumulator check instead.\n3. **Keep receipts of inclusion defined for every node.** The first commit had tied the proof and its verification to leaves; this undoes that. A receipt of inclusion proves that a value is the node at an index, and verification applies `included_root` to the index, the value and the path, with no branch on the index. Consistency proofs rely on this: a consistency path is the inclusion path of an origin peak, which `consistent_roots` proves with `included_root` from its node value. For an entry, the value is `leaf_value` of the index, the `ts-leaf-data` and `entry-digest`. No check that the index is a leaf is needed, because a leaf value at an interior index, or the reverse, verifies only through a collision in `H`.\n4. **Make `ts-leaf-data-type` descriptive only, and say what `0x00` is for.** The seventh commit later removes the header altogether.\n   - The first commit required `ts-leaf-data` to be empty when the type is absent. That added a verification step and no protection, since the bytes are never interpreted. Verification is back to the three steps of -00.\n   - The `0x00` byte is described by what it does.\n   - Auditors are told they need every leaf's `ts-leaf-data` to recompute the leaves.\n5. **Tighten wording in the inclusion receipt text.**\n   - A value accepted from the presenter of a receipt proves only that some node is in the tree.\n   - The verifier \"uses the value of its leaf\" for an entry.\n   - The `crit` remark is folded into the `ts-leaf-data-type` entry, which the seventh commit removes.\n6. **Qualify what consistency exposes about `ts-leaf-data`** ([review comment](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#discussion_r4708294111)). A different `ts-leaf-data` for a leaf gives a different tree, but a receipt of consistency exposes that only to a verifier whose trusted tree size includes the leaf. MMR(1) holds only index 0, so two MMR(3) trees that differ at index 1 are both consistent with it.\n7. **Remove `ts-leaf-data-type`** ([review comment](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7205019192)). A type asserted in a receipt header is asserted at each signing, so it can differ between receipts of one leaf, or from the committed bytes, and nothing detects it. That is why `ts-leaf-data` stays out of headers, and it applies to the type too. Verification never read it, so removing it, with its IANA entry and interim label -65934, changes no verification step. Transparency service leaf data now says a service can begin its `ts-leaf-data` with a type or version byte instead.\n8. **Require an empty `ts-leaf-data` to be omitted from the proof** ([same comment](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7205019192)). An absent element already means the empty byte string, so a present empty `bstr` was a second encoding of the same proof. A verifier needs no new check, because absent and empty hash the same.\n\n## Simplicity\n\n- **Verifiers:** one algorithm for every node. For an entry, it adds a single fixed-size hash, `H(0x00 || pos || H(ts-leaf-data) || entry-digest)`. A verifier that already implements the CCF profile computes `entry-digest` with the same function. The receipt of inclusion gains no header parameter: `ts-leaf-data` is hashed, never interpreted, so nothing in it needs a type.\n- **Implementers:** the leaf pre-image is always `2N + 9` bytes. The one new hazard is that `f` depends on the index, so a retried or contended append must recompute it. The Forestrie prototype had to handle exactly that when a batch crosses a storage boundary, and the `add_leaf_hash` text calls it out. Leaving `add_leaf_hash(db, f)` unchanged keeps it compatible with the checks in [pull request 66](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/66).\n- **Auditors:** every leaf is recomputable from its entry, its `ts-leaf-data` and its index, and the empty-path special cases are gone.\n\n## Relation to the `leaf-form` sketch in issue 69\n\nThe [sketch](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69#issuecomment-7174560427) adds a parameter that identifies how `x` is built. Here the profile fixes `x`, so a verifier always knows how to build it and needs no identifier to choose a rule. The question of whether that identifier is mandatory, discussed [in the thread](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69#issuecomment-7178833149), does not arise. What varies between services is data, carried in the proof and committed by the leaf. The sketch's author has [withdrawn it](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7205019192) in view of this change.\n\n## Hash agility\n\n- Every hash in the leaf is the `H` of the `vds` value.\n- With node value size `N`, a leaf pre-image is `2N + 9` bytes and an interior pre-image `2N + 8`. Taking one for the other therefore needs a collision in `H`, for every `vds` value, and a later registration needs no leaf-specific text.\n- Referencing the CCF bytes rather than its SHA-256 digest keeps the convergence for any hash both profiles register.\n\n## Points for review\n\n- The name `ts-leaf-data`.\n- Whether the CCF profile should be a normative or an informative reference ([raised in review](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7205019192)). The Entries text already defines the bytes from RFC 9943 Sections 6.1 and 6.3. A normative reference binds the two profiles' definitions to stay equal; an informative one would keep a note that they are equal and a shared known-answer vector.\n- The example values: they can move to `tools/known-answers.json` once pull request 66 lands.\n\n## Related pull requests\n\n- [Pull request 66](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/66) runs the python blocks in CI and adds `tools/known-answers.json`; the example values here can move there once it lands.\n- [Pull request 71](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/71) is a log of the acknowledgments the authors intend to include, held open until publication. Three of its sentences describe this change.\n- [forestrie/arbor#133](https://github.com/forestrie/arbor/pull/133) is an implementation prototype that computes the same leaf values in Go, used for the check below.\n\n## Checks\n\n- The draft builds with kramdown-rfc 1.7.43 and xml2rfc, with no warnings beyond those on `main`, and the editor's copy CI passes.\n- The changed CDDL fragments were checked with the `cddl` tool against valid and invalid instances.\n- The `leaf_value` block, run as written, reproduces the example values. A reviewer [recomputed them independently](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7195650706) from the prose.\n- An implementation prototype in Forestrie's sequencer computes the same leaf values independently in Go ([forestrie/arbor#133](https://github.com/forestrie/arbor/pull/133)).\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-26T12:15:17Z",
+      "updatedAt": "2026-11-28T13:53:03Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "a95a5134626f67d3ced7d4ff6f14287a99c05ee7",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/issue-69-leaf-values",
+      "headRefOid": "d22f5fade0a443bc1605a4df2f3b29350438583b",
+      "closedAt": "2026-11-28T13:53:02Z",
+      "mergedAt": "2026-11-28T13:53:02Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "1e338738377b12477ccce818e65f62b6052333f4"
+      },
+      "comments": [
+        {
+          "author": "b7n0de",
+          "authorAssociation": "NONE",
+          "body": "### Leaf value examples\r\n\r\nI recomputed the MMR_SHA256 examples in the appendix at 41b56e59 with a separate implementation written from the prose of the Leaf Values section, and then compared it with the leaf_value block.\r\n\r\n- All seven values match the appendix (the entry-digest of `content-1`, both H(ts-leaf-data) values and the four leaf values for i = 0 and i = 7), and each x is 73 bytes.\r\n- Index 7 is the fifth leaf, as stated.\r\n- The separate implementation and the leaf_value block agree on 291 inputs, including i = 2^64-2.\r\n- The leaf pre-image is 2N + 9 bytes and the interior pre-image 2N + 8 bytes, 73 and 72 for SHA-256. The first byte alone does not separate them, which matches the text saying that separation is by length.\r\n\r\n### entry-digest\r\n\r\n- For a sample ES256 COSE_Sign1 that carries tag 18 and a non-empty unprotected header, splicing in an empty map and decoding and re-encoding give the same bytes and the same digest, and the signature still verifies.\r\n- Emptying the unprotected header of a Transparent Statement containing a receipt (label 394) gives the same entry-digest. Dropping the tag or keeping the original unprotected header changes it.\r\n\r\nAssisted by little helpers.",
+          "createdAt": "2026-11-26T15:00:39Z",
+          "updatedAt": "2026-11-26T15:00:39Z"
+        },
+        {
+          "author": "bassem0001",
+          "authorAssociation": "NONE",
+          "body": "Thanks Robin. #70 resolves #69 by fixing the leaf pre-image x, which makes the `leaf-form` identifier in my sketch unnecessary, so I'm withdrawing it. The appendix delivers the known answers Justin asked for (fix 1); I'll move them into `tools/known-answers.json` once #66 lands.\r\n\r\nTwo questions:\r\n\r\n1. ts-leaf-data-type. Your reason for keeping ts-leaf-data out of headers (asserted at each signing, not fixed at append) seems to apply to its type as well: a type in the receipt header can differ between receipts or not match the committed bytes. Forestrie puts a version byte inside ts-leaf-data, where it is committed at append. Should the draft recommend that pattern (a leading type byte), and is the header still needed?\r\n2. The CCF reference. The Entries text already defines the bytes using RFC 9943 \u00a76.1 and \u00a76.3. Defining entry-digest from those directly, with an informative note that it equals the CCF data-hash, would drop the normative dependency on the CCF draft. I take your point that citing CCF keeps the two profiles in step for any hash; @achamayou, which do you prefer?\r\n\r\nNit: since an absent ts-leaf-data means empty, could the text say a present empty bstr MUST NOT be sent, so a proof has one encoding?",
+          "createdAt": "2026-11-26T22:49:42Z",
+          "updatedAt": "2026-11-26T22:49:42Z"
+        },
+        {
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks Bassem, and thanks Konrad for recomputing the examples from the prose.\n\n1. **ts-leaf-data-type.** Agreed, and removed in 6c448e2. A type asserted in the receipt header can differ between receipts, or from the committed bytes, which is close to the reason I kept ts-leaf-data out of headers in the first place. Verification never read it, so nothing in verification changes, and the header parameter request goes with it. ts-leaf-data stays opaque and defined by the transparency service: the leaf always hashes it, and the proof carries it when it isn't empty. The draft now says, informatively, that a service wanting its ts-leaf-data to identify its own format can begin it with a type or version byte, which is then committed at append with the rest. This also matches how the CCF profile treats internal-evidence.\n\n2. **The CCF reference.** I suggested normative so the two profiles stay in step for any hash both register, but is that worth the dependency? As you say, the Entries text already rests on RFC 9943 \u00a76.1 and \u00a76.3, so an informative reference with a shared known-answer vector may be enough. @achamayou, which would you prefer?\n\n3. **Nit.** Agreed, in d22f5fa: a transparency service MUST omit ts-leaf-data when it is empty, so a proof has one encoding.\n",
+          "createdAt": "2026-11-27T09:20:15Z",
+          "updatedAt": "2026-11-27T09:20:15Z"
+        },
+        {
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "body": "This is a good clarification and the examples are helpful as well.\r\n\r\n@robinbryce as discussed I have no particular preference, I am happy either way. I think the key definition is in Section 6.1/3 of RFC9943 anyway, but since folks were asking for more detail in the CCF profile, I added it there.",
+          "createdAt": "2026-11-28T13:38:10Z",
+          "updatedAt": "2026-11-28T13:38:10Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABagraVQ",
+          "commit": {
+            "abbreviatedOid": "da4e972"
+          },
+          "author": "copilot-pull-request-reviewer",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "<!-- ccr-overview-v2 -->\n\n### \ud83d\udfe1 Changes recommended\n\nThe consistency guarantee needs qualification because proofs from an earlier trusted tree do not detect rewrites of leaves that tree has not yet committed.\n\n<details open>\n<summary><strong>1 open issue</strong></summary>\n\n- <picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://github.githubassets.com/static/images/icons/copilot-code-review/low-v2-dark.svg\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://github.githubassets.com/static/images/icons/copilot-code-review/low-v2-light.svg\"><img src=\"https://github.githubassets.com/static/images/icons/copilot-code-review/low-v2-light.png\" alt=\"Low severity\" width=\"62\" height=\"18\" align=\"texttop\"></picture> [Clarify consistency proofs cannot detect rewrites of unobserved suffixes](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#discussion_r4708294111) \u00b7 New\n</details>\n\n<details>\n<summary><strong>What changed in this PR</strong></summary>\n\nThis PR addresses issue #69 by defining a position-bound leaf value for the MMR receipt profile, allowing relying parties to verify inclusion directly from a Signed Statement without a service-specific leaf rule.\n\n**Changes:**\n- Defines leaf hashing and aligns Signed Statement digests with the CCF profile.\n- Adds optional service leaf data and its protected format header, with corresponding verification rules.\n- Updates security guidance, append requirements, normative references, and IANA registration text; adds example leaf values.\n\n| File | Description |\r\n| ---- | ----------- |\r\n| draft-ietf-scitt-receipts-mmr-profile.md | Defines leaf values and updates receipt formats, verification, security guidance, registrations, and examples. |\n</details>\n\n<sub>Review effort: Balanced</sub>",
+          "createdAt": "2026-11-26T12:23:35Z",
+          "updatedAt": "2026-11-26T12:23:36Z",
+          "comments": [
+            {
+              "originalPosition": 250,
+              "body": "Consistency only detects this change if the trusted source tree already commits the affected leaf. For example, changing ts-leaf-data at index 1 changes the root of MMR(3), but both versions have valid consistency proofs from the same MMR(1), which contains only index 0. Please qualify the guarantee so relying parties do not assume that consistency from any earlier size detects a rewrite of an unobserved suffix.",
+              "createdAt": "2026-11-26T12:23:35Z",
+              "updatedAt": "2026-11-26T12:23:36Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABahBZbw",
+          "commit": {
+            "abbreviatedOid": "41b56e5"
+          },
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-26T12:50:59Z",
+          "updatedAt": "2026-11-26T12:50:59Z",
+          "comments": [
+            {
+              "originalPosition": 250,
+              "body": "Agreed, fixed in 41b56e59b4997de6152f7d950476d5fc81c042f1. Leaf value separation now says a receipt of consistency exposes a different `ts-leaf-data` only to a verifier whose trusted tree size includes the leaf, with your MMR(1)/MMR(3) reasoning. Transparency service leaf data likewise says the root of every tree size that includes the leaf commits the value, rather than that it is fixed at append.",
+              "createdAt": "2026-11-26T12:50:59Z",
+              "updatedAt": "2026-11-26T12:50:59Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABahJmng",
+          "commit": {
+            "abbreviatedOid": "41b56e5"
+          },
+          "author": "JAG-UK",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "LGTM",
+          "createdAt": "2026-11-26T13:01:16Z",
+          "updatedAt": "2026-11-26T13:01:16Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa3kvTA",
+          "commit": {
+            "abbreviatedOid": "d22f5fa"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-11-28T13:38:20Z",
+          "updatedAt": "2026-11-28T13:38:20Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 71,
+      "id": "PR_kwDOO_kfWc8AAAABSUb4HQ",
+      "title": "Acknowledgments (held open until publication)",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/71",
+      "state": "OPEN",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "**Held open until the draft is ready to publish. Please don't merge.** This PR records who the authors intend to acknowledge, and for what, as contributions arrive. Recording them as they arrive is less likely to drop anyone than writing the list from memory at the end. It also fills the document's empty Acknowledgments section with the current text. That section had rendered as \"Appendix B\", because its `numbered=\"false\"` attribute was separated from the heading by a blank line, so this PR attaches the attribute to the heading.\n\nThe section text assumes the leaf value change in [pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70), which three of its sentences describe.\n\n## Log\n\nEveryone is proposed for Acknowledgments to begin with, which [RFC 7322 Section 4.10](https://www.rfc-editor.org/rfc/rfc7322.html#section-4.10) leaves to the authors. Whether anyone moves to Contributors ([Section 4.11](https://www.rfc-editor.org/rfc/rfc7322.html#section-4.11), \"significant contributions\", decided by the stream) is for the authors and chairs to decide before publication. Nobody is @-mentioned here, so this PR has notified no one.\n\n| Person | Contribution, with the record | Tier | Name checked |\n|---|---|---|---|\n| Justin Dobson | Asked on the SCITT list (21 Nov 2026) for one concrete leaf form, and proposed `H(0x00 \\|\\| tag \\|\\| position \\|\\| entry digest)`, close to the form [pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70) adopts. Reported in [issue 69](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69). | Acknowledgments | No |\n| Andre Neumann | Verified a receipt from a public log (SCITT list, 24 Nov 2026) and showed that the leaf rule had travelled out of band. Reported in [issue 69](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69). | Acknowledgments | No |\n| Bassem (surname to confirm), [bassem0001](https://github.com/bassem0001) | Opened [issue 69](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69) with the analysis of the leaf value gap, [sketched a `leaf-form` parameter](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69#issuecomment-7174560427), and [reviewed pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7205019192), which led to removing `ts-leaf-data-type` and giving the proof one encoding. **Pending:** [pull request 66](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/66), which runs the python blocks in CI and adds known-answer values; add it to the text if it lands. | Acknowledgments | No: no name on the GitHub profile |\n| Konrad Gruszka, [b7n0de](https://github.com/b7n0de) | Discussed the leaf design in [issue 69](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/69#issuecomment-7146984845), and [recomputed the leaf value examples](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70#issuecomment-7195650706) with an independent implementation. **Pending:** issues [67](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/67) and [68](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/68) on the verification text. | Acknowledgments | From the GitHub profile |\n| David Condrey, [dcondrey](https://github.com/dcondrey) | Privacy considerations text, merged in [pull request 10](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/10), and further privacy proposals in pull requests 7 to 9 and 11. [Issue 58](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/58) asked for executable pseudocode with known-answer values. Editorial fixes in [pull request 12](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/12). | Acknowledgments | From the GitHub profile |\n| Amaury Chamayou, [achamayou](https://github.com/achamayou) | Revised the abstract and introduction and removed the storage implementation section, in pull requests [1](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/1) to [3](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/3). Co-author of the [CCF receipts profile](https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-ccf-profile/), with which pull request 70 aligns the statement digest. | Acknowledgments | From the GitHub profile |\n\n## Still to add\n\n- Mailing list reviewers, and anyone who contributed to the individual draft before adoption ([draft-bryce-cose-receipts-mmr-profile](https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/)).\n- New contributors, as they arrive: add a row here, and a sentence to the section once the contribution is in the draft.\n\n## Before publication\n\n- Confirm each name and its spelling with the person, and their affiliation if they move to Contributors.\n- Decide the Contributors tier with the chairs.\n- Bring the branch up to date by merging `main` into it, not by rebasing, so the history stays intact, then mark the PR ready for review.\n- An Implementation Status section ([RFC 7942](https://www.rfc-editor.org/rfc/rfc7942.html)), which lists implementations and is removed before publication, would be a separate change.\n\n## Checks\n\nThe draft builds with kramdown-rfc and xml2rfc with no warnings, and the section now renders unnumbered.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-27T09:33:08Z",
+      "updatedAt": "2026-11-27T09:33:08Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "a95a5134626f67d3ced7d4ff6f14287a99c05ee7",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/acknowledgments",
+      "headRefOid": "de3d0c855cfafd9228d56fc4afda0e04d020a7a9",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 73,
+      "id": "PR_kwDOO_kfWc8AAAABSi61PA",
+      "title": "Tie receipts of inclusion to signed accumulators",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/73",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change the draft says exactly what a receipt of inclusion commits: the index and value of the node it proves, through the one accumulator peak it signs, and nothing outside that peak's subtree, neither the tree size nor the entries before the subtree. It also requires a transparency service to sign a receipt of inclusion only for a peak of an accumulator it has signed in a receipt of consistency, so the entries before a receipted entry are fixed before its receipt exists. This addresses [issue 72](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/72), which sets out the concern.\n\n## Why\n\n- A receipt of inclusion for RFC9162_SHA256 ([RFC 9942, Section 5.2.1](https://www.rfc-editor.org/rfc/rfc9942.html#section-5.2.1)) signs the root of the whole tree, which commits every leaf and the tree size. A receipt of inclusion here signs one peak, the root of one perfect subtree. Every node value commits its position ([pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70) extends this to leaves), so the signature binds the index and value of the proven node and stays valid as the peak is buried, but it says nothing about the entries before its subtree.\n- The profile already pairs receipts of inclusion with receipts of consistency, whose signed accumulators commit the tree size and every entry. Together they give what an RFC 9162 receipt gives, with one gap: nothing required an accumulator covering the earlier entries to be signed before the peak. A service could sign a peak and choose those entries afterwards without signing two values for any node, so no receipt of consistency would show a conflict, and an entry registered later could appear before one that already had a receipt. The new requirement closes that gap.\n- Receipts stay self-servable. A service meets the requirement by signing, with each receipt of consistency, a receipt of inclusion with an empty inclusion-path for each peak. The inclusion proof is in the unprotected header, so anyone holding such a receipt and the log data can form a receipt of inclusion for any node under that peak by replacing the proof.\n\n## Changes\n\nOne commit, all in `draft-ietf-scitt-receipts-mmr-profile.md`:\n\n1. **COSE Receipt of Inclusion**: the requirement above, and how a transparency service meets it.\n2. **Verifying the Receipt of inclusion**: two sentences saying what a receipt of inclusion commits, and that receipts of consistency whose accumulators include the peak commit the tree size and the earlier entries.\n3. **Introduction**: \"recorded at a given state of the VDS\" becomes \"recorded in the VDS\". The old wording claimed what an RFC 9162 receipt gives, which a receipt of inclusion here does not give on its own.\n4. **IANA Considerations**: the description of the inclusion proofs entry becomes \"Proof of inclusion under an accumulator peak\". The name \"inclusion proofs\" and label -1 stay, so verifiers that look for label -1 are unaffected; [RFC 9942, Section 4.2](https://www.rfc-editor.org/rfc/rfc9942.html#section-4.2) makes proof types specific to each verifiable data structure.\n\n## Stacked on pull request 70\n\nThe base is the branch of [pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70), which defines the value of every leaf. This change answers a different question, so it is a separate pull request, but its new sentences sit next to sentences pull request 70 rewrites. GitHub retargets it to `main` when pull request 70 merges and its branch is deleted.\n\n## Checks\n\n- The editor's copy build passes on this branch ([run 46138902725](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/actions/runs/46138902725)), with no build warnings in its log.\n- No CDDL, python block or example value changes.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T11:15:03Z",
+      "updatedAt": "2026-11-28T13:54:24Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "robin/issue-69-leaf-values",
+      "baseRefOid": "d22f5fade0a443bc1605a4df2f3b29350438583b",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/inclusion-receipt-scope",
+      "headRefOid": "f5d0e4e05998c5bb80d447cd4c62fe10fadab9f8",
+      "closedAt": "2026-11-28T13:54:24Z",
+      "mergedAt": "2026-11-28T13:54:24Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "24ac6701dc65a64f24449a4172ecb1c64ba27c63"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 74,
+      "id": "PR_kwDOO_kfWc8AAAABSkTn6w",
+      "title": "Tie receipts of inclusion to signed accumulators",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/74",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change the draft says exactly what a receipt of inclusion commits: the index and value of the node it proves, through the one accumulator peak it signs, and nothing outside that peak's subtree, neither the tree size nor the entries before the subtree. It also requires a transparency service to sign a receipt of inclusion only for a peak of an accumulator it has already signed in a receipt of consistency, so the entries before a receipted entry are fixed before its receipt exists.\n\n## Why a second pull request\n\nThis brings the commit of [pull request 73](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/73) to `main` unchanged. Pull request 73 was stacked on the branch of [pull request 70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70), which defines the value of every leaf. Pull request 70 merged first, but its branch was not deleted, so GitHub did not retarget pull request 73 to `main`, and merging it put the commit on that branch instead. `main` does not have it yet.\n\nThe diff is pull request 73's: one commit, [f5d0e4e](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/f5d0e4e05998c5bb80d447cd4c62fe10fadab9f8), in `draft-ietf-scitt-receipts-mmr-profile.md`. Pull request 73's description gives the full reasoning.\n\n## What changes\n\n1. **COSE Receipt of Inclusion**: the requirement above, and how a transparency service meets it while keeping receipts self-servable. It signs, with each receipt of consistency, a receipt of inclusion with an empty inclusion path for each peak. Anyone holding that receipt and the log data can then form a receipt of inclusion for any node under the peak by replacing the proof in the unprotected header.\n2. **Verifying the Receipt of inclusion**: what a receipt of inclusion commits, and that receipts of consistency whose accumulators include the peak commit the tree size and the earlier entries.\n3. **Introduction**: \"recorded at a given state of the VDS\" becomes \"recorded in the VDS\". The old wording claimed what an RFC9162_SHA256 receipt gives, which a receipt of inclusion here does not give on its own.\n4. **IANA Considerations**: the inclusion proofs entry is described as \"Proof of inclusion under an accumulator peak\". Its name and label -1 are unchanged, so verifiers that look for label -1 are unaffected.\n\nNo CDDL, python block or example value changes.\n\nCloses #72, which sets out the concern.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T14:11:53Z",
+      "updatedAt": "2026-11-28T14:16:00Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "1e338738377b12477ccce818e65f62b6052333f4",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/inclusion-receipt-scope",
+      "headRefOid": "f5d0e4e05998c5bb80d447cd4c62fe10fadab9f8",
+      "closedAt": "2026-11-28T14:16:00Z",
+      "mergedAt": "2026-11-28T14:15:59Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "7a3bf892b19d2d923322f17257c6506d098e7a6f"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa30J8Q",
+          "commit": {
+            "abbreviatedOid": "f5d0e4e"
+          },
+          "author": "JAG-UK",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "LGTM. Commits the already approved change. ",
+          "createdAt": "2026-11-28T14:15:33Z",
+          "updatedAt": "2026-11-28T14:15:33Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 75,
+      "id": "PR_kwDOO_kfWc8AAAABSk7X4A",
+      "title": "Fix the trusted-size step reference and the header registry citation",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/75",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change, the consistency verification text names the right step for the trusted-size check, and the IANA request for `tree-size-2` cites the right document and section for the COSE Header Parameters registry. Neither change affects verification or the wire format.\n\n## Changes\n\nFour commits, all in `draft-ietf-scitt-receipts-mmr-profile.md`:\n\n1. **[7de9074](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/7de90744be3ea8e7d8c4a72bf3478e57a369e410): Refer to step 4, not step 3, for the trusted-size check.** In \"Verifying the Receipt of consistency\", the paragraph \"Trusted state advances only forwards\" said step 3 rejects a receipt whose first consistency-proof starts from a size other than the trusted size. That check is step 4; step 3 compares the protected tree-size-2 with the last consistency-proof. Reported by Konrad Gruszka in [issue 67](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/67).\n2. **[1a6848d](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/1a6848ddce3c544337ae79939fefd15e25aff082): Cite RFC 9052 for the COSE Header Parameters registry.** The IANA request for tree-size-2 said RFC 9053 established the registry. [RFC 9052, Section 11.1](https://www.rfc-editor.org/rfc/rfc9052.html#section-11.1) says RFC 8152 defined it and that IANA now points its reference at RFC 9052, so the text cites that section instead. This was the last open point of [issue 34](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/34), on the normative references; its other points are already fixed on `main`.\n3. **[7c5bde3](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/7c5bde370021ad543f2b4006da28a6e89608b267): Drop the uncited RFC 9053 reference.** Commit 2 removed the only citation of RFC 9053, so it is removed from the normative references, as [achamayou suggested in review](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/75#discussion_r4727919543).\n4. **[435d57a](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/435d57a3b5ac37f71336a50a0b8ccd33bb1044e6): Link the registry citation to Section 11.1 of RFC 9052.** The citation uses the kramdown-rfc form `{{Section 11.1 of RFC9052}}`, so the rendered draft links to the section rather than only to the RFC, also [from achamayou's review](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/75#discussion_r4727925035).\n\n## For review\n\nThe draft cites sections by hand in about a dozen other places (for example `{{RFC9052}}, Section 3.1`). Those are converted to the same form in a separate pull request, to keep this one to the two fixes.\n\nCloses #67\nCloses #34\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T15:21:16Z",
+      "updatedAt": "2026-11-28T17:17:37Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "7a3bf892b19d2d923322f17257c6506d098e7a6f",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/issue-67-34-one-line-fixes",
+      "headRefOid": "435d57a3b5ac37f71336a50a0b8ccd33bb1044e6",
+      "closedAt": "2026-11-28T17:16:25Z",
+      "mergedAt": "2026-11-28T17:16:25Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "34606812f11537b110ecd09c10243578378b6cbe"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4hb4g",
+          "commit": {
+            "abbreviatedOid": "1a6848d"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-28T16:31:57Z",
+          "updatedAt": "2026-11-28T16:31:57Z",
+          "comments": [
+            {
+              "originalPosition": 14,
+              "body": "This was the only mention of -COSE/RFC9053 so you can drop it from the reference (the nit tool will flag it later if not).",
+              "createdAt": "2026-11-28T16:31:57Z",
+              "updatedAt": "2026-11-28T16:31:57Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4hymA",
+          "commit": {
+            "abbreviatedOid": "1a6848d"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-28T16:33:41Z",
+          "updatedAt": "2026-11-28T16:33:41Z",
+          "comments": [
+            {
+              "originalPosition": 14,
+              "body": "Also I think the syntax is `{{Section 11.1 of RFC9052}}` for auto linking.",
+              "createdAt": "2026-11-28T16:33:41Z",
+              "updatedAt": "2026-11-28T16:33:41Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4idCQ",
+          "commit": {
+            "abbreviatedOid": "1a6848d"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-11-28T16:36:49Z",
+          "updatedAt": "2026-11-28T16:36:49Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4tCSQ",
+          "commit": {
+            "abbreviatedOid": "435d57a"
+          },
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-28T17:17:37Z",
+          "updatedAt": "2026-11-28T17:17:37Z",
+          "comments": [
+            {
+              "originalPosition": 14,
+              "body": "Thanks, both done: [7c5bde3](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/7c5bde370021ad543f2b4006da28a6e89608b267) drops RFC 9053, and [435d57a](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/435d57a3b5ac37f71336a50a0b8ccd33bb1044e6) uses `{{Section 11.1 of RFC9052}}`, which now links to the section. #79 converts the draft's other section citations the same way.\n",
+              "createdAt": "2026-11-28T17:17:37Z",
+              "updatedAt": "2026-11-28T17:17:37Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 76,
+      "id": "PR_kwDOO_kfWc8AAAABSlOdjw",
+      "title": "Note how an older receipt of inclusion can be checked against a later trusted accumulator",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/76",
+      "state": "OPEN",
+      "author": "b7n0de",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "### One non-normative paragraph for Verifying the Receipt of inclusion\n\nThis adds one non-normative paragraph to Verifying the Receipt of inclusion, as discussed in #68.\n\n- **What it says.** A receipt whose peak has since been absorbed into a higher peak can still be checked against a later trusted accumulator with additional path data.\n- **Examples, none required.** A consistency proof, a replica of the log data and peaks signed by the log are named as examples. The list is not exhaustive, and none of them asks the verifier to contact the log.\n- **Relation to #70 and #74.** The paragraph follows the additional check as #70 words it, and its signed-peak example uses the receipts for each peak that #74 describes.\n\nAssisted by little helpers, eyeballed by a human.\n",
+      "createdAt": "2026-11-28T15:53:18Z",
+      "updatedAt": "2026-11-28T17:51:55Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "7a3bf892b19d2d923322f17257c6506d098e7a6f",
+      "headRepository": "b7n0de/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "receipt-later-accumulator",
+      "headRefOid": "68bbef468cc3aa1d1f0b5669472c0d901da6fc89",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa4jB1A",
+          "commit": {
+            "abbreviatedOid": "68bbef4"
+          },
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "Thanks for this. I agree a verifier should be able to check an older receipt against a later accumulator without contacting the log, and a short note here helps.\n\nMy one concern is the second sentence. Saying the check \"fails for the receipt as issued, although the receipt is genuine\" reads as if older receipts stop being valid, and they don't. Verification doesn't depend on the tree size, every later accumulator is consistent with the earlier ones, and trusted state usually advances infrequently, so the check normally succeeds against an accumulator the verifier already holds.\n\nSince #70 and #74 the draft already covers the per-peak receipts with an empty inclusion-path, and says that a consistency path is the inclusion path of an origin peak in the later tree. I've suggested a shorter version below that keeps what's new. Happy to talk it through if you think something is lost.\n\nMade with little helpers",
+          "createdAt": "2026-11-28T16:39:25Z",
+          "updatedAt": "2026-11-28T16:39:25Z",
+          "comments": [
+            {
+              "originalPosition": 9,
+              "body": "Suggest two sentences in place of the paragraph:\n\n```suggestion\nA receipt of inclusion stays valid as the tree grows, and the check above can be made against any accumulator the verifier trusts, not only its latest.\nTo make it against a later accumulator, a verifier appends to the inclusion-path the path from the receipt's peak to a peak of that accumulator, which a consistency proof or any replica of the log can supply.\n```",
+              "createdAt": "2026-11-28T16:39:25Z",
+              "updatedAt": "2026-11-28T16:39:25Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABa43kdw",
+          "commit": {
+            "abbreviatedOid": "68bbef4"
+          },
+          "author": "b7n0de",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-28T17:51:55Z",
+          "updatedAt": "2026-11-28T17:51:55Z",
+          "comments": [
+            {
+              "originalPosition": 9,
+              "body": "Thanks, Robin. Agreed on shortening it and on \"stays valid as the tree grows\". Three points seem to get lost, so here is a version that stays at two sentences.\r\n\r\n### Suggestion\r\n\r\n- **Which accumulators.** \"Any accumulator the verifier trusts\" also covers older ones that do not yet contain the receipt's peak, so \"that commits to its peak\" narrows it.\r\n- **Order of checks.** Appending to the inclusion-path before verifying would change the peak the signature is checked over, so the receipt is verified first and the path is extended only for the accumulator check.\r\n- **Source of the path.** A consistency proof gives paths only from the peaks of its starting accumulator, and that no contact with the log is needed is not stated elsewhere in the draft.\r\n\r\n```suggestion\r\nA receipt of inclusion stays valid as the tree grows, and the check above can be made against any trusted accumulator that commits to its peak.\r\nTo make it against a later accumulator, a verifier first verifies the receipt, then extends its path for the accumulator check using a consistency proof from an accumulator containing the receipt's peak, or data from any log replica, including its own, without contacting the log.\r\n```\r\n\r\nHappy to go with your wording if you see it differently.\r\n\r\nAssisted by little helpers.",
+              "createdAt": "2026-11-28T17:51:55Z",
+              "updatedAt": "2026-11-28T20:36:55Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 77,
+      "id": "PR_kwDOO_kfWc8AAAABSlotnQ",
+      "title": "Remove passages on receipts of inclusion that the verification text now covers",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/77",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change, the draft says once, in \"Verifying the Receipt of inclusion\", what a receipt of inclusion commits and how its peak relates to later trees. Two older passages that said the same thing in other words are removed. Nothing normative changes and nothing linked to either passage.\n\n## Changes\n\nTwo commits, both deletions in `draft-ietf-scitt-receipts-mmr-profile.md` (8 lines):\n\n1. **[72ac108](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/72ac10801dc16febfe662e40fc53bd88c372f5c7): Drop the \"Tree size of a receipt of inclusion\" security consideration** ([lines 907\u2013910](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/7a3bf892b19d2d923322f17257c6506d098e7a6f/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L907-L910)). It said a receipt of inclusion carries no tree size and does not alone tie the node to the history a verifier has established. The verification section now says this directly:\n   - [lines 356\u2013357](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/7a3bf892b19d2d923322f17257c6506d098e7a6f/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L356-L357), added by [#74](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/74): the receipt commits neither the tree size nor the entries before the subtree under its peak, and receipts of consistency whose accumulators include that peak commit both.\n   - [line 375](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/7a3bf892b19d2d923322f17257c6506d098e7a6f/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L375), as [#70](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/70) worded it: the optional check that ties the node to a trusted tree size.\n2. **[77752cc](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/77752cce4feb4879cb1e8d330c717e3004336f93): Drop the note on inclusion paths reaching a buried peak** ([lines 248\u2013249](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/7a3bf892b19d2d923322f17257c6506d098e7a6f/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L248-L249)). It said an inclusion path leads to one permanent node, a peak that later trees bury under a higher peak. Two sentences from #70 cover this:\n   - [Line 345](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/7a3bf892b19d2d923322f17257c6506d098e7a6f/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L345) defines the payload as the accumulator peak that commits the node.\n   - [Line 359](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/7a3bf892b19d2d923322f17257c6506d098e7a6f/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L359) says a consistency path is the inclusion path of an origin peak in the later tree.\n\n## Related\n\n[#76](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/76) adds a note on checking an older receipt of inclusion against a later trusted accumulator. With the [suggested wording](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/76#discussion_r4727943999), it states outright that a receipt stays valid as the tree grows, which the second removed note only implied. The two pull requests merge together without conflicts.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T16:41:45Z",
+      "updatedAt": "2026-11-28T16:42:52Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "7a3bf892b19d2d923322f17257c6506d098e7a6f",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/trim-old-receipt-duplicates",
+      "headRefOid": "77752cce4feb4879cb1e8d330c717e3004336f93",
+      "closedAt": "2026-11-28T16:42:52Z",
+      "mergedAt": "2026-11-28T16:42:52Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "67c97ec05f55fbf6de45d0d1d1345acff6d90cea"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 78,
+      "id": "PR_kwDOO_kfWc8AAAABSlz2bA",
+      "title": "Define ones_count in python and remove the unused trailing_zeros",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/78",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change every python block in the draft is a function definition that runs as written. `ones_count`, which `consistent_roots` and `mmr_size_for_leaf_count` call, gets a python block like the other assumed bit primitives, and the `trailing_zeros` section, which nothing calls, is removed. Neither change affects verification or the wire format.\n\n## Changes\n\nTwo commits, both in the \"Assumed bit primitives\" appendix of `draft-ietf-scitt-receipts-mmr-profile.md`:\n\n1. **[aff9133](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/aff913356541d13e7d8d61b1917e70b34172c377): Define ones_count with a python block.** `ones_count` (\"count of set bits\") was the only primitive described in prose alone. It is now `bin(pos).count(\"1\")`, which runs on every Python 3 version.\n2. **[31c6282](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/31c628210be041a28e332bed896c89cb9721e4d0): Remove the unused trailing_zeros primitive.** No algorithm in the draft calls it, and its block was the bare expression `(v & -v).bit_length() - 1`, not a function, so it could not run as written.\n\n## Why\n\n[Pull request 66](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/66) adds a CI check that extracts the draft's python blocks and runs them against an independently built MMR, for [issue 58](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/58) (nothing executed the python blocks). Because `ones_count` had no block, that script supplies its own implementation and reports `trailing_zeros` as not executed. Once this merges, the check can run the text alone, and fail if a primitive the algorithms call is missing from the draft.\n\n## Checked\n\nRan the draft's python blocks locally: `ones_count` matches Python's `int.bit_count` for 0 to 65535 and the `b101` example in the text, `mmr_size_for_leaf_count` and `leaf_count` agree for 1 to 4096 leaves, and `consistent_roots` from size 0 runs. The draft was not rendered locally; the build workflow covers that.\n\nPart of #58.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T17:03:22Z",
+      "updatedAt": "2026-11-28T17:06:38Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "67c97ec05f55fbf6de45d0d1d1345acff6d90cea",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/ones-count-block",
+      "headRefOid": "31c628210be041a28e332bed896c89cb9721e4d0",
+      "closedAt": "2026-11-28T17:06:38Z",
+      "mergedAt": "2026-11-28T17:06:38Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "99f20ac3e51cc2ac6f0f17e685cba65caa142caf"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 79,
+      "id": "PR_kwDOO_kfWc8AAAABSl7X1A",
+      "title": "Link section citations to the cited section",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/79",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change, every citation of a section of an RFC or Internet-Draft links to that section in the rendered draft, not only to the document. The text and the cited sections are unchanged.\n\n## Changes\n\nOne commit, [5deb0de](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/5deb0de98863cf2224f25c03bb91129c7c6a3252), in `draft-ietf-scitt-receipts-mmr-profile.md`. The 13 section citations were written by hand, in two forms:\n\n- `Section 4.4.1 of {{-cose-receipts}}`, for RFC 9942 (COSE Receipts), the CCF profile, RFC 9943 (SCITT architecture) and RFC 9162 (Certificate Transparency 2.0);\n- `({{RFC9052}}, Section 3.1)`, for RFC 9052 (COSE structures), RFC 8949 (CBOR) and RFC 9943.\n\nEach is now written in the kramdown-rfc section reference form, for example `{{Section 4.4.1 of -cose-receipts}}` and `({{Section 3.1 of RFC9052}})`. That form renders as \"Section 4.4.1 of [RFC9942]\", with \"Section 4.4.1\" linking to the section. In the built draft all 13 link to the section, on rfc-editor.org for the RFCs and on datatracker for the CCF profile.\n\n[1a44fdd](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/1a44fddd54fe534da05f59b225699a58c67633b2) merges `main` after pull request 75. Pull request 75 changed \"Step 3\" to \"Step 4\" on the line before the RFC 9943 Section 9.4.2 citation, so the two edits conflicted; the merge keeps \"Step 4\" and the converted citation.\n\n## Why\n\nachamayou pointed out the form [in review of pull request 75](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/75#discussion_r4727925035), for the COSE Header Parameters registry citation. [Pull request 75](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/75), now merged, converted that one citation; this pull request converts the rest.\n\n## Left as it is\n\nThe introduction cites Section 3.3 of the CrosbyWallach paper together with the section's title. It is not an RFC or Internet-Draft, so it has no section anchors to link to.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T17:16:52Z",
+      "updatedAt": "2026-11-28T17:20:57Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "34606812f11537b110ecd09c10243578378b6cbe",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/section-citations",
+      "headRefOid": "1a44fddd54fe534da05f59b225699a58c67633b2",
+      "closedAt": "2026-11-28T17:20:57Z",
+      "mergedAt": "2026-11-28T17:20:57Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "54d1a1629d934aa61f5dae826d7b0a984a92c5a1"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 80,
+      "id": "PR_kwDOO_kfWc8AAAABSmPYrQ",
+      "title": "Require a complete MMR for inclusion paths and bound their length at the verifier",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/80",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change, `inclusion_proof_path` states that it needs a complete MMR, as `peaks` already does. A verifier also rejects a receipt of inclusion whose path would climb above the highest possible peak, before doing any hashing. These are the two gaps dcondrey reported in [#58](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/58). Neither change affects an honest receipt.\n\n## Changes\n\nTwo commits, one line each, in `draft-ietf-scitt-receipts-mmr-profile.md`:\n\n1. **[8b4562e](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/8b4562e1687e79f7d5169b34f0bf99ad12fa72c2): Require a complete MMR for `inclusion_proof_path`** ([line 263](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/b8fc7ffa1da639dbe78ff752745044430767739a/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L263)). The function required only `i <= c`. When MMR(c+1) is incomplete, as it is between the appends of one `add_leaf_hash` call, it returns a path to a node that isn't stored yet: node 0 at size 2 gets the path to node 2.\n   - The constraint matches the one [#56](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/56) gave `peaks`. It restricts only `c`, the size the path is computed for.\n   - Every node, leaf or interior, is in every complete MMR from the end of the call that appends it. So proofs for interior nodes, including the empty-path receipts for each peak, are unaffected.\n   - I checked this with the draft's own python on a 255-node tree. Every node verifies to a peak at every complete size: 7,807 interior and 8,256 leaf (node, size) pairs.\n2. **[b8fc7ff](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/b8fc7ffa1da639dbe78ff752745044430767739a): Bound the inclusion path length at the verifier** ([line 367](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/b8fc7ffa1da639dbe78ff752745044430767739a/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L367)).\n   - A receipt of inclusion carries no tree size, so nothing limited the length of its path. Consistency paths already must have an exact length.\n   - No peak is higher than 62 (\"Conventions and Definitions\"), which keeps every offset within 64 bits. A longer, hostile path takes `included_root`'s offset `2 << g` past 64 bits. Depending on the language, that wraps, is undefined behaviour or panics.\n   - The new verification step requires the height of the index plus the path length to be at most 62. On every honest proof that sum is the height of the node's peak.\n   - It is written as a sum rather than `62 - index_height(index)`, so it cannot wrap in unsigned arithmetic for an index of height 63, which it rejects.\n\n## Related\n\n- Issue #58 stays open after this merges. Its CI script and known answers are in [#66](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/66), whose description lists these two gaps as still open (items 3 and 4).\n- [#76](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/76) adds a paragraph after the inclusion verification steps. It doesn't refer to step numbers, and the two pull requests merge together without conflicts.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T17:53:38Z",
+      "updatedAt": "2026-11-28T17:55:28Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "54d1a1629d934aa61f5dae826d7b0a984a92c5a1",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/issue-58-path-bounds",
+      "headRefOid": "b8fc7ffa1da639dbe78ff752745044430767739a",
+      "closedAt": "2026-11-28T17:55:28Z",
+      "mergedAt": "2026-11-28T17:55:28Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "a115fac6f9c7e79187ed8b28d9a8947381542691"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 81,
+      "id": "PR_kwDOO_kfWc8AAAABSmaCog",
+      "title": "Order the inclusion-proofs of a receipt by node position",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/81",
+      "state": "OPEN",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change, the inclusion-proofs in a receipt of inclusion must be in increasing order of the position of the node each proves. This holds whether the transparency service assembles the receipt or someone else does, for example by replacing the inclusion proof of a per-peak receipt the service signed. The order is an encoding and interoperability requirement. It is not a condition for verifying any single inclusion proof.\n\n## Change\n\nOne commit, [c0c5a36](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/commit/c0c5a36495e5b2e676de193a167d78033661124d), adds two sentences to \"COSE Receipt of Inclusion\" in `draft-ietf-scitt-receipts-mmr-profile.md` ([lines 346\u2013347](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/blob/c0c5a36495e5b2e676de193a167d78033661124d/draft-ietf-scitt-receipts-mmr-profile.md?plain=1#L346-L347)). They follow the paragraph that says how a receipt for any node under a peak is assembled from the per-peak receipt.\n\n## Why\n\n[Issue 30](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/30), from Anton Sokolov's review on the list, notes that `inclusion-proofs = [ + inclusion-proof ]` lets one signature carry several proofs without saying how they relate. As [discussed on the issue](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/issues/30#issuecomment-7241247315), a receipt only verifies proofs that lead to its signed peak, so that needs no extra rule. What is missing is a fixed order, so that a relying party that asks for receipts for several entries can match each entry to its proof.\n\nCloses #30\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-28T18:14:38Z",
+      "updatedAt": "2026-11-28T18:14:38Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "a115fac6f9c7e79187ed8b28d9a8947381542691",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/issue-30-proof-order",
+      "headRefOid": "c0c5a36495e5b2e676de193a167d78033661124d",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
