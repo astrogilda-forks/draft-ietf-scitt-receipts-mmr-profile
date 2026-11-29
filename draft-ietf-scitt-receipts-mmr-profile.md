@@ -1096,7 +1096,11 @@ The information below was last updated on 29 November 2026.
 
 ## Forestrie
 
-Forestrie (<https://github.com/forestrie>) implements this document.
+- Organization: Forestrie (<https://github.com/forestrie>)
+- Maturity: prototype
+- Coverage: the MMR proof algorithms, receipts of consistency, and receipts of inclusion assembled from per-peak receipts signed with each receipt of consistency
+- Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00, except that inclusion proofs are encoded as a CBOR map; the leaf values and the path length bound added since -00 are not yet implemented
+- Contact: Robin Bryce
 
 ## Test vectors
 
