@@ -897,38 +897,6 @@ We define `mmr_size_for_leaf_count` as
     return 2 * leaves - ones_count(leaves)
 ~~~~
 
-# Implementation Status
-
-**Note to the RFC Editor:** please remove this section, and the reference to {{RFC7942}}, before publication.
-
-This section records the status of known implementations of the protocol defined by this specification at the time of posting of this Internet-Draft, and is based on a proposal described in {{RFC7942}}.
-The description of implementations in this section is intended to assist the IETF in its decision processes in progressing drafts to RFCs.
-Please note that the listing of any individual implementation here does not imply endorsement by the IETF.
-Furthermore, no effort has been spent to verify the information presented here that was supplied by IETF contributors.
-This is not intended as, and must not be construed to be, a catalog of available implementations or their features.
-Readers are advised to note that other implementations may exist.
-
-According to {{RFC7942}}, "this will allow reviewers and working groups to assign due consideration to documents that have the benefit of running code, which may serve as evidence of valuable experimentation and feedback that have made the implemented protocols more mature. It is up to the individual working groups to use this information as they see fit".
-
-The information below was last updated on 29 November 2026.
-
-## sebbi.pro
-
-A public transparency service at <https://sebbi.pro/scitt> follows SCRAPI and issues receipts under this document, as [reported on the SCITT list](https://mailarchive.ietf.org/arch/msg/scitt/xB_va3LmJMfsQhVnTe3jyPGVxqs/) by Justin Dobson on 21 November 2026.
-It implements draft-ietf-scitt-receipts-mmr-profile-00.
-Its test vectors, at <https://sebbi.pro/scitt/vectors.json>, cover 39 leaves, 139 inclusion cases, 13 consistency cases and 7 receipts.
-Xinghua Zhao re-ran the vectors with independent code ([report](https://mailarchive.ietf.org/arch/msg/scitt/yoX_Db-TwvU5TebSlObVal3Wdas/)), and Andre Neumann recomputed an inclusion path from the service and verified the signature over its peak ([report](https://mailarchive.ietf.org/arch/msg/scitt/JBY6uqAXSndz3dZ71HM9DQeiHFo/)).
-
-## Forestrie
-
-Forestrie (<https://github.com/forestrie>) implements this document.
-
-## Test vectors
-
-The working group repository runs the python blocks of this document as written, in CI, with `tools/check_python_blocks.py`.
-It compares their results with an independently built MMR, and checks the known-answer values in `tools/known-answers.json` (<https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/tree/main/tools>).
-Bassem Kudsi contributed the script and the values.
-
 # Privacy Considerations
 
 See the privacy considerations section of {{-cose-receipts}}.
@@ -1101,6 +1069,38 @@ For example `ones_count(b101)` is 2
   def ones_count(pos) -> int:
     return bin(pos).count("1")
 ~~~~
+
+# Implementation Status
+
+**Note to the RFC Editor:** please remove this section, and the reference to {{RFC7942}}, before publication.
+
+This section records the status of known implementations of the protocol defined by this specification at the time of posting of this Internet-Draft, and is based on a proposal described in {{RFC7942}}.
+The description of implementations in this section is intended to assist the IETF in its decision processes in progressing drafts to RFCs.
+Please note that the listing of any individual implementation here does not imply endorsement by the IETF.
+Furthermore, no effort has been spent to verify the information presented here that was supplied by IETF contributors.
+This is not intended as, and must not be construed to be, a catalog of available implementations or their features.
+Readers are advised to note that other implementations may exist.
+
+According to {{RFC7942}}, "this will allow reviewers and working groups to assign due consideration to documents that have the benefit of running code, which may serve as evidence of valuable experimentation and feedback that have made the implemented protocols more mature. It is up to the individual working groups to use this information as they see fit".
+
+The information below was last updated on 29 November 2026.
+
+## sebbi.pro
+
+A public transparency service at <https://sebbi.pro/scitt> follows SCRAPI and issues receipts under this document, as [reported on the SCITT list](https://mailarchive.ietf.org/arch/msg/scitt/xB_va3LmJMfsQhVnTe3jyPGVxqs/) by Justin Dobson on 21 November 2026.
+It implements draft-ietf-scitt-receipts-mmr-profile-00.
+Its test vectors, at <https://sebbi.pro/scitt/vectors.json>, cover 39 leaves, 139 inclusion cases, 13 consistency cases and 7 receipts.
+Xinghua Zhao re-ran the vectors with independent code ([report](https://mailarchive.ietf.org/arch/msg/scitt/yoX_Db-TwvU5TebSlObVal3Wdas/)), and Andre Neumann recomputed an inclusion path from the service and verified the signature over its peak ([report](https://mailarchive.ietf.org/arch/msg/scitt/JBY6uqAXSndz3dZ71HM9DQeiHFo/)).
+
+## Forestrie
+
+Forestrie (<https://github.com/forestrie>) implements this document.
+
+## Test vectors
+
+The working group repository runs the python blocks of this document as written, in CI, with `tools/check_python_blocks.py`.
+It compares their results with an independently built MMR, and checks the known-answer values in `tools/known-answers.json` (<https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/tree/main/tools>).
+Bassem Kudsi contributed the script and the values.
 
 # Acknowledgments
 
