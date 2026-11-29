@@ -912,15 +912,15 @@ According to {{RFC7942}}, "this will allow reviewers and working groups to assig
 
 The information below was last updated on 29 November 2026.
 
-## Forestrie
-
-Forestrie (<https://github.com/forestrie>) implements this document.
-
 ## sebbi.pro
 
 A public transparency service at <https://sebbi.pro/scitt> follows SCRAPI and issues receipts under this document, as [reported on the SCITT list](https://mailarchive.ietf.org/arch/msg/scitt/xB_va3LmJMfsQhVnTe3jyPGVxqs/) by Justin Dobson on 21 November 2026.
 It implements draft-ietf-scitt-receipts-mmr-profile-00.
 Its test vectors, at <https://sebbi.pro/scitt/vectors.json>, cover 39 leaves, 139 inclusion cases, 13 consistency cases and 7 receipts.
+
+## Forestrie
+
+Forestrie (<https://github.com/forestrie>) implements this document.
 
 ## Test vectors and independent checks
 
