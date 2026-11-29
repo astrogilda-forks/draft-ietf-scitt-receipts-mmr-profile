@@ -19,7 +19,9 @@ only):
 MMR(39), inclusion proofs (including empty paths), consistency proofs
 (including from 0 and with several origin peaks), and the confusable target
 sizes where the fold accepts the same material (binding the size is the signed
-tree-size-2's job). Leaf n is SHA-256 of n as an 8-byte big-endian integer.
+tree-size-2's job). Leaf n is the draft's `leaf_value` at the index of the
+leaf, with empty ts-leaf-data and, as its entry-digest, SHA-256 of n as an
+8-byte big-endian integer.
 
     python3 tools/check_python_blocks.py --check-vectors tools/known-answers.json
     python3 tools/check_python_blocks.py --write-vectors tools/known-answers.json

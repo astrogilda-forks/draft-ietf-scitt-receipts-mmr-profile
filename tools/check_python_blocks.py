@@ -89,16 +89,23 @@ def load(draft=DRAFT):
 
 # ---- an independent reference MMR (no draft code) ----------------------------
 
-def leaf(n):
-    """Leaf value n: SHA-256 of the 8-byte big-endian leaf number."""
+def entry_digest(n):
+    """The entry-digest of leaf n: SHA-256 of the 8-byte big-endian leaf number."""
     return hashlib.sha256(n.to_bytes(8, "big")).digest()
+
+
+def leaf(i, n, ts_leaf_data=b""):
+    """The value of leaf n at index i: SHA-256 of the leaf pre-image
+    0x00 || pos || SHA-256(ts-leaf-data) || entry-digest, with pos = i + 1."""
+    x = b"\x00" + (i + 1).to_bytes(8, "big") + hashlib.sha256(ts_leaf_data).digest() + entry_digest(n)
+    return hashlib.sha256(x).digest()
 
 
 def reference_mmr(nleaves):
     """Node values and heights, built by the textbook carry rule."""
     nodes, heights, stack = [], [], []  # stack of (height, index)
     for n in range(nleaves):
-        nodes.append(leaf(n)); heights.append(0); h, i = 0, len(nodes) - 1
+        nodes.append(leaf(len(nodes), n)); heights.append(0); h, i = 0, len(nodes) - 1
         stack.append((0, i))
         while len(stack) >= 2 and stack[-1][0] == stack[-2][0]:
             (hr, ir), (hl, il) = stack.pop(), stack.pop()
@@ -140,14 +147,24 @@ def run_checks(ns, nleaves, report=print):
         ok = False
         report("FAIL " + msg)
 
-    # add_leaf_hash builds the same node values.
+    # leaf_value computes the leaf pre-image the reference uses.
+    leaf_indices = [i for i, h in enumerate(heights) if h == 0]
+    ts = bytes.fromhex("010102030405060708")
+    bad = [n for n, i in enumerate(leaf_indices)
+           if ns["leaf_value"](i, b"", entry_digest(n)) != nodes[i]
+           or ns["leaf_value"](i, ts, entry_digest(n)) != leaf(i, n, ts)]
+    if bad:
+        fail(f"leaf_value differs from the leaf pre-image for leaves {bad[:5]}")
+    report(f"ok   leaf_value: {nleaves} leaves, with empty and non-empty ts-leaf-data")
+
+    # add_leaf_hash, given the leaf values leaf_value computes, builds the same node values.
     class DB:
         def __init__(self): self.v = []
         def append(self, x): self.v.append(x); return len(self.v)
         def get(self, i): return self.v[i]
     db = DB()
     for n in range(nleaves):
-        size = ns["add_leaf_hash"](db, leaf(n))
+        size = ns["add_leaf_hash"](db, ns["leaf_value"](len(db.v), b"", entry_digest(n)))
         if size != sizes[n + 1]:
             fail(f"add_leaf_hash: size after leaf {n} is {size}, want {sizes[n + 1]}")
             break
@@ -283,7 +300,8 @@ def vectors(ns):
     return {
         "description": "Known-answer values for draft-ietf-scitt-receipts-mmr-profile, "
                        "computed by running the draft's python blocks "
-                       "(tools/check_python_blocks.py). Leaf n = SHA-256(n as 8-byte big-endian).",
+                       "(tools/check_python_blocks.py). Leaf n is leaf_value(i, empty ts-leaf-data, "
+                       "SHA-256(n as 8-byte big-endian)), where i is the index of the leaf.",
         "hash": "SHA-256",
         "mmr39": {"leaves": 21, "nodes": [hx(x) for x in nodes], "heights": heights},
         "inclusion": [
