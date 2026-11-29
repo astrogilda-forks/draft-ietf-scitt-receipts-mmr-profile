@@ -40,6 +40,7 @@ normative:
     seriesinfo:
       FIPS: PUB 180-4
 informative:
+  RFC7942:
   RFC9054:
   RFC9162:
   ReyzinYakoubov:
@@ -1068,6 +1069,44 @@ For example `ones_count(b101)` is 2
   def ones_count(pos) -> int:
     return bin(pos).count("1")
 ~~~~
+
+# Implementation Status
+
+**Note to the RFC Editor:** please remove this section, and the reference to {{RFC7942}}, before publication.
+
+This section records the status of known implementations of the protocol defined by this specification at the time of posting of this Internet-Draft, and is based on a proposal described in {{RFC7942}}.
+The description of implementations in this section is intended to assist the IETF in its decision processes in progressing drafts to RFCs.
+Please note that the listing of any individual implementation here does not imply endorsement by the IETF.
+Furthermore, no effort has been spent to verify the information presented here that was supplied by IETF contributors.
+This is not intended as, and must not be construed to be, a catalog of available implementations or their features.
+Readers are advised to note that other implementations may exist.
+
+According to {{RFC7942}}, "this will allow reviewers and working groups to assign due consideration to documents that have the benefit of running code, which may serve as evidence of valuable experimentation and feedback that have made the implemented protocols more mature. It is up to the individual working groups to use this information as they see fit".
+
+The information below was last updated on 29 November 2026.
+
+## sebbi.pro
+
+- Organization: Monop Content (<https://sebbi.pro>)
+- URL: <https://sebbi.pro/scitt>
+- Maturity: live public transparency service
+- Coverage: SCRAPI registration and COSE Receipts for MMRs (this document), with test vectors at <https://sebbi.pro/scitt/vectors.json> (39 leaves, 139 inclusion cases, 13 consistency cases, 7 receipts)
+- Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00; the leaf value change made after -00 is not yet implemented
+- Contact: Justin Dobson
+
+## Forestrie
+
+- Organization: Forestrie (<https://github.com/forestrie>)
+- Maturity: prototype
+- Coverage: the MMR proof algorithms, receipts of consistency, and receipts of inclusion assembled from per-peak receipts signed with each receipt of consistency
+- Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00, except that inclusion proofs are encoded as a CBOR map; the leaf values and the path length bound added since -00 are not yet implemented
+- Contact: Robin Bryce
+
+## Test vectors
+
+The working group repository runs the python blocks of this document as written, in CI, with `tools/check_python_blocks.py`.
+It compares their results with an independently built MMR, and checks the known-answer values in `tools/known-answers.json` (<https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/tree/main/tools>).
+Bassem Kudsi contributed the script and the values.
 
 # Acknowledgments
 
