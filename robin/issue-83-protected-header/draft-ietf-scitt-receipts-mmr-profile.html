@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>COSE Receipts for MMRs</title>
+<meta content="Robin Bryce" name="author">
+<meta content="Jon Geater" name="author">
+<meta content="
+       This document defines a new verifiable data structure type for COSE Receipts   specifically for use with ledgers based on post-order traversal binary Merkle trees and which are designed for high throughput, ease of replication and compatibility with commodity cloud storage. 
+       Post-order traversal binary Merkle trees, also known as history trees, are more commonly known as Merkle Mountain Ranges. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="Internet-Draft" name="keyword">
+<meta content="draft-ietf-scitt-receipts-mmr-profile-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.1
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.1.1
+    natsort 8.4.0
+    platformdirs 4.14.7
+    pycountry 24.6.1
+    PyYAML 6.0.3
+    requests 2.33.1
+    wcwidth 0.9.4
+-->
+<link href="draft-ietf-scitt-receipts-mmr-profile.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">COSE Receipts for MMRs</td>
+<td class="right">November 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Bryce &amp; Geater</td>
+<td class="center">Expires 2 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">SCITT</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-ietf-scitt-receipts-mmr-profile-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-11-29" class="published">29 November 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-02">2 June 2027</time></dd>
+<dt class="label-authors">Authors:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">R. Bryce</div>
+</div>
+<div class="author">
+      <div class="author-name">J. Geater</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">COSE Receipts for MMRs</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document defines a new verifiable data structure type for COSE Receipts <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> specifically for use with ledgers based on post-order traversal binary Merkle trees and which are designed for high throughput, ease of replication and compatibility with commodity cloud storage.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">Post-order traversal binary Merkle trees, also known as history trees, are more commonly known as Merkle Mountain Ranges.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 2 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1" class="keepWithNext"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-description-of-the-verifiab" class="internal xref">Description of the Verifiable Data Structure</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-leaf-values" class="internal xref">Leaf Values</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-entries" class="internal xref">Entries</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-transparency-service-leaf-d" class="internal xref">Transparency service leaf data</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-leaf_value" class="internal xref">leaf_value</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-inclusion-proofs" class="internal xref">Inclusion Proofs</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-inclusion_proof_path" class="internal xref">inclusion_proof_path</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-cose-receipt-of-inclusion" class="internal xref">COSE Receipt of Inclusion</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-verifying-the-receipt-of-in" class="internal xref">Verifying the Receipt of inclusion</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-included_root" class="internal xref">included_root</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-consistency-proof" class="internal xref">Consistency Proof</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
+                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-consistency_proof_paths" class="internal xref">consistency_proof_paths</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-cose-receipt-of-consistency" class="internal xref">COSE Receipt of Consistency</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-verifying-the-receipt-of-co" class="internal xref">Verifying the Receipt of consistency</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1.2.1">
+                    <p id="section-toc.1-1.8.2.1.2.1.1"><a href="#section-8.1.1" class="auto internal xref">8.1.1</a>.  <a href="#name-consistent_roots" class="internal xref">consistent_roots</a></p>
+</li>
+                </ul>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-appending-a-leaf" class="internal xref">Appending a leaf</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref">9.1</a>.  <a href="#name-add_leaf_hash" class="internal xref">add_leaf_hash</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-node-values" class="internal xref">Node values</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2.2.1">
+                    <p id="section-toc.1-1.9.2.2.2.1.1"><a href="#section-9.2.1" class="auto internal xref">9.2.1</a>.  <a href="#name-hash_pospair64" class="internal xref">hash_pospair64</a></p>
+</li>
+                </ul>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-essential-supporting-algori" class="internal xref">Essential supporting algorithms</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-index_height" class="internal xref">index_height</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
+                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-peaks" class="internal xref">peaks</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.3">
+                <p id="section-toc.1-1.10.2.3.1"><a href="#section-10.3" class="auto internal xref">10.3</a>.  <a href="#name-leaf_count" class="internal xref">leaf_count</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.4">
+                <p id="section-toc.1-1.10.2.4.1"><a href="#section-10.4" class="auto internal xref">10.4</a>.  <a href="#name-mmr_size_for_leaf_count" class="internal xref">mmr_size_for_leaf_count</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-leaf-value-separation" class="internal xref">Leaf value separation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-declared-tree-sizes" class="internal xref">Declared tree sizes</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3">
+                <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-the-empty-tree-as-trusted-s" class="internal xref">The empty tree as trusted state</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.4">
+                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-hash-algorithm" class="internal xref">Hash algorithm</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-additions-to-existing-regis" class="internal xref">Additions to Existing Registries</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.1">
+                    <p id="section-toc.1-1.13.2.1.2.1.1"><a href="#section-13.1.1" class="auto internal xref">13.1.1</a>.  <a href="#name-cose-verifiable-data-struct" class="internal xref">COSE Verifiable Data Structure Algorithms</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.2">
+                    <p id="section-toc.1-1.13.2.1.2.2.1"><a href="#section-13.1.2" class="auto internal xref">13.1.2</a>.  <a href="#name-cose-verifiable-data-structu" class="internal xref">COSE Verifiable Data Structure Proofs</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.3">
+                    <p id="section-toc.1-1.13.2.1.2.3.1"><a href="#section-13.1.3" class="auto internal xref">13.1.3</a>.  <a href="#name-cose-header-parameters" class="internal xref">COSE Header Parameters</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-new-registries" class="internal xref">New Registries</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1">
+                <p id="section-toc.1-1.14.2.1.1"><a href="#section-14.1" class="auto internal xref">14.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2">
+                <p id="section-toc.1-1.14.2.2.1"><a href="#section-14.2" class="auto internal xref">14.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-leaf-value-examples" class="internal xref">Leaf value examples</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-assumed-bit-primitives" class="internal xref">Assumed bit primitives</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.1">
+                <p id="section-toc.1-1.16.2.1.1"><a href="#appendix-B.1" class="auto internal xref">B.1</a>.  <a href="#name-log2floor" class="internal xref">log2floor</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.2">
+                <p id="section-toc.1-1.16.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-most_sig_bit" class="internal xref">most_sig_bit</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.3">
+                <p id="section-toc.1-1.16.2.3.1"><a href="#appendix-B.3" class="auto internal xref">B.3</a>.  <a href="#name-bit_length" class="internal xref">bit_length</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.4">
+                <p id="section-toc.1-1.16.2.4.1"><a href="#appendix-B.4" class="auto internal xref">B.4</a>.  <a href="#name-all_ones" class="internal xref">all_ones</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.5">
+                <p id="section-toc.1-1.16.2.5.1"><a href="#appendix-B.5" class="auto internal xref">B.5</a>.  <a href="#name-ones_count" class="internal xref">ones_count</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">The COSE Receipts document <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> defines a common framework for defining different types of proofs, such as proof of inclusion, about verifiable data structures (VDS). For instance, inclusion proofs guarantee to a verifier that a given serializable element is recorded in the VDS, while consistency proofs are used to establish that an inclusion proof is still consistent with the new state of the VDS at a later time.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">In this document, we define a new type of VDS: a post ordered binary merkle tree <span>[<a href="#KnuthTBT" class="cite xref">KnuthTBT</a>]</span> is, logically, the unique series of perfect binary merkle trees required to commit its leaves. Such structures are also commonly known as Merkle Mountain Ranges <span>[<a href="#PeterTodd" class="cite xref">PeterTodd</a>]</span>.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Example,<a href="#section-1-3" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-1-4">
+<pre>
+   6
+ 2   5
+0 1 3 4 7
+</pre><a href="#section-1-4" class="pilcrow">¶</a>
+</div>
+<p id="section-1-5">This illustrates <code>MMR(8)</code>, which is comprised of two perfect trees rooted at 6 and 7.
+7 is the root of a tree comprised of a single element.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The peaks of the perfect trees form the accumulator.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The storage of a tree maintained in this way is addressed as a linear array, and additions to the tree are always appends.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">Proving and verifying are defined in terms of the cryptographic asynchronous accumulator described by <span>[<a href="#ReyzinYakoubov" class="cite xref">ReyzinYakoubov</a>]</span>.
+The technical advantages of post-order traversal binary Merkle trees are discussed in <span>[<a href="#CrosbyWallach" class="cite xref">CrosbyWallach</a>]</span> (Section 3.3, "Storing the log on secondary storage") and <span>[<a href="#PostOrderTlog" class="cite xref">PostOrderTlog</a>]</span>.<a href="#section-1-8" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="conventions-and-definitions">
+<section id="section-2">
+      <h2 id="name-conventions-and-definitions">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-definitions" class="section-name selfRef">Conventions and Definitions</a>
+      </h2>
+<p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-2-2.1">
+          <p id="section-2-2.1.1">A complete MMR(n) defines an mmr with n nodes where no equal height sibling trees exist. MMR(n) is complete if and only if <code>index_height(n)</code> is 0, that is, the node that would be stored at index n is a leaf.<a href="#section-2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-2.2">
+          <p id="section-2-2.2.1"><code>i</code> shall be the zero-based index of any node, including leaf nodes, in the MMR. Nodes are assigned indices in the order they are appended to the linear array.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-2.3">
+          <p id="section-2-2.3.1"><code>pos</code> shall be the one-based position of a node, <code>pos = i + 1</code>. The position is included in the hash of every node, leaf and interior (see <span><a href="#leaf-values" class="internal xref">Leaf Values</a> (<a href="#leaf-values" class="auto internal xref">Section 4</a>)</span> and hash_pospair64), binding each node's value to its location in the tree.<a href="#section-2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-2.4">
+          <p id="section-2-2.4.1">g shall be the zero-based height of a node in the tree.<a href="#section-2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-2.5">
+          <p id="section-2-2.5.1"><code>H(x)</code> shall be the digest of any value x using the hash algorithm identified by the <code>vds</code> value, for example SHA-256 for MMR_SHA256; see <span><a href="#description-of-the-verifiable-data-structure" class="internal xref">Description of the Verifiable Data Structure</a> (<a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>)</span>.<a href="#section-2-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-2.6">
+          <p id="section-2-2.6.1"><code>||</code> shall mean concatenation of raw byte representations of the referenced values.<a href="#section-2-2.6.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-2-3">In this specification, all numbers are unsigned 64 bit integers.
+The maximum height of a single tree is 63 (which will have <code>g=62</code> for its peak), so that every quantity the algorithms compute, in particular the sibling offset <code>2^(g+1)</code>, fits in 64 bits.
+A tree of that height has <code>2^63 - 1</code> nodes.<a href="#section-2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="description-of-the-verifiable-data-structure">
+<section id="section-3">
+      <h2 id="name-description-of-the-verifiab">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-description-of-the-verifiab" class="section-name selfRef">Description of the Verifiable Data Structure</a>
+      </h2>
+<p id="section-3-1">The linearly addressed, position committing MMR defined in this document is specified for any hash algorithm <code>H</code> that:<a href="#section-3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3-2.1">
+          <p id="section-3-2.1.1">is deterministic and computable by any verifier from public inputs alone, and produces an output of a fixed size, which is the node value size; and<a href="#section-3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.2">
+          <p id="section-3-2.2.1">is collision resistant and second preimage resistant at a security strength of at least 128 bits, so that the node value size is at least 32 bytes.<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-3-3">As <span><a href="https://rfc-editor.org/rfc/rfc9942#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> requires, each value in the "COSE Verifiable Data Structure Algorithms" registry that refers to this MMR identifies exactly one such <code>H</code>.
+This document registers one value:<a href="#section-3-3" class="pilcrow">¶</a></p>
+<span id="name-verifiable-data-structure-a"></span><div id="verifiable-data-structure-values">
+<table class="left" id="table-1">
+        <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-verifiable-data-structure-a" class="selfRef">Verifiable Data Structure Algorithms</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Name</th>
+            <th class="text-left" rowspan="1" colspan="1">Value</th>
+            <th class="text-left" rowspan="1" colspan="1">Hash algorithm</th>
+            <th class="text-left" rowspan="1" colspan="1">COSE algorithm</th>
+            <th class="text-left" rowspan="1" colspan="1">Node value size (bytes)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">MMR_SHA256</td>
+            <td class="text-left" rowspan="1" colspan="1">TBD_1</td>
+            <td class="text-left" rowspan="1" colspan="1">SHA-256 <span>[<a href="#FIPS180-4" class="cite xref">FIPS180-4</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">-16 <span>[<a href="#RFC9054" class="cite xref">RFC9054</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">32</td>
+          </tr>
+        </tbody>
+      </table>
+</div>
+<p id="section-3-5">Other specifications <span class="bcp14">MAY</span> register further values for this MMR.
+Such a specification <span class="bcp14">MUST</span> name <code>H</code>, by its identifier in the "COSE Algorithms" registry (<span>[<a href="#RFC9054" class="cite xref">RFC9054</a>]</span>) where it has one, and the node value size, <span class="bcp14">MUST</span> state that <code>H</code> meets the requirements above, and <span class="bcp14">MUST</span> register the inclusion proof (-1) and consistency proof (-2) entries in the "COSE Verifiable Data Structure Proofs" registry for its value, as <span><a href="https://rfc-editor.org/rfc/rfc9942#section-8.2.1" class="relref">Section 8.2.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> requires.
+It meets the requirements of <span><a href="https://rfc-editor.org/rfc/rfc9942#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> by normative reference to this document: the proof encodings are those of <span><a href="#inclusion-proofs" class="internal xref">Inclusion Proofs</a> (<a href="#inclusion-proofs" class="auto internal xref">Section 5</a>)</span> and <span><a href="#consistency-proof" class="internal xref">Consistency Proof</a> (<a href="#consistency-proof" class="auto internal xref">Section 7</a>)</span>, and the algorithms of this document apply unchanged, with <code>H</code> and the node value size substituted.<a href="#section-3-5" class="pilcrow">¶</a></p>
+<p id="section-3-6">The <code>vds</code> value in the protected header of a receipt fixes <code>H</code> and the node value size.
+The hash algorithm of the tree is declared only by the <code>vds</code> value.
+A verifier <span class="bcp14">MUST</span> reject a receipt whose <code>vds</code> value it does not support.<a href="#section-3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="leaf-values">
+<section id="section-4">
+      <h2 id="name-leaf-values">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-leaf-values" class="section-name selfRef">Leaf Values</a>
+      </h2>
+<p id="section-4-1">The value of every leaf is <code>f = H(x)</code>, where the leaf pre-image <code>x</code> is<a href="#section-4-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4-2">
+<pre>
+x = 0x00 || pos || H(ts-leaf-data) || entry-digest
+</pre><a href="#section-4-2" class="pilcrow">¶</a>
+</div>
+<ul class="normal">
+<li class="normal" id="section-4-3.1">
+          <p id="section-4-3.1.1"><code>0x00</code> is a single zero byte, which makes <code>x</code> one byte longer than any interior pre-image.<a href="#section-4-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-3.2">
+          <p id="section-4-3.2.1"><code>pos</code> is the position of the leaf, <code>i + 1</code>, as 8 bytes big-endian, as for interior nodes.<a href="#section-4-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-3.3">
+          <p id="section-4-3.3.1"><code>ts-leaf-data</code> is a byte string, possibly empty, that the transparency service fixes when it appends the leaf; see <a href="#transparency-service-leaf-data" class="auto internal xref">Section 4.2</a>.<a href="#section-4-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-3.4">
+          <p id="section-4-3.4.1"><code>entry-digest</code> is <code>H</code> applied to the bytes of the entry the leaf records; see <a href="#entries" class="auto internal xref">Section 4.1</a>.<a href="#section-4-3.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-4-4">Each hash is the <code>H</code> identified by the <code>vds</code> value.
+With a node value size of <code>N</code> bytes, <code>x</code> is <code>2N + 9</code> bytes long and the pre-image of every interior node is <code>2N + 8</code> bytes, so for every <code>vds</code> value a leaf value equal to an interior node value is a collision in <code>H</code>.
+Because <code>x</code> includes <code>pos</code>, every node value, leaf or interior, binds its position.
+A receipt of inclusion therefore binds the index of the node it proves whatever the length of its inclusion path, and an empty path needs no special treatment.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<div id="entries">
+<section id="section-4.1">
+        <h3 id="name-entries">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-entries" class="section-name selfRef">Entries</a>
+        </h3>
+<p id="section-4.1-1">For a Signed Statement registered by a Transparency Service (<span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>), the entry is the Signed Statement as registered, and <code>entry-digest</code> is the data-hash defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-receipts-ccf-profile-06#section-2.2" class="relref">Section 2.2</a> of [<a href="#I-D.ietf-scitt-receipts-ccf-profile" class="cite xref">I-D.ietf-scitt-receipts-ccf-profile</a>]</span>, computed with <code>H</code>: the digest of the COSE_Sign1 encoding with CBOR tag 18 retained (<span><a href="https://rfc-editor.org/rfc/rfc9943#section-6.1" class="relref">Section 6.1</a> of [<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>) and an empty unprotected header map (<span><a href="https://rfc-editor.org/rfc/rfc9943#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>), other elements as submitted.
+A verifier holding a Transparent Statement recovers these bytes as that section describes.
+With the same <code>H</code> the two profiles compute the same digest for the same registered Signed Statement: for MMR_SHA256, <code>entry-digest</code> equals the CCF_LEDGER_SHA256 data-hash.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">Other applications of this profile define their entry as a byte string, and <code>entry-digest</code> is <code>H</code> of those bytes.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="transparency-service-leaf-data">
+<section id="section-4.2">
+        <h3 id="name-transparency-service-leaf-d">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-transparency-service-leaf-d" class="section-name selfRef">Transparency service leaf data</a>
+        </h3>
+<p id="section-4.2-1"><code>ts-leaf-data</code> lets the transparency service commit, in each leaf, values it fixes when it appends the leaf, for example a time or a sequence number it assigns.
+This profile does not define those values.
+They are committed in <code>x</code>, not carried in a header parameter of a receipt, because a receipt is signed after the leaf is appended, possibly many times, and its header parameters are asserted at that signing.
+A value in <code>x</code> is set when the leaf is appended, and the root of every tree size that includes the leaf commits to it.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">A transparency service that commits nothing in a leaf uses the empty byte string as its <code>ts-leaf-data</code>.
+An inclusion proof for a leaf carries its <code>ts-leaf-data</code> when it is not empty (<a href="#inclusion-proofs" class="auto internal xref">Section 5</a>), and a verifier hashes it without interpreting it.
+A transparency service that wants its <code>ts-leaf-data</code> to identify its own format can begin it with a type or version byte; that byte is committed with the rest of the leaf when it is appended, so it cannot disagree with the bytes it describes.
+An auditor that recomputes the leaves of the log needs the <code>ts-leaf-data</code> of every leaf, so a transparency service that expects to be audited publishes it with its entries.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="leafvalue">
+<section id="section-4.3">
+        <h3 id="name-leaf_value">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-leaf_value" class="section-name selfRef">leaf_value</a>
+        </h3>
+<p id="section-4.3-1"><code>leaf_value(i, ts_leaf_data, entry_digest)</code> returns the value <code>f</code> of the leaf at index <code>i</code>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-2">Given:<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.3-3.1">
+            <p id="section-4.3-3.1.1"><code>i</code> the zero-based index of the leaf.<a href="#section-4.3-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.3-3.2">
+            <p id="section-4.3-3.2.1"><code>ts_leaf_data</code> the ts-leaf-data of the leaf, possibly empty.<a href="#section-4.3-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.3-3.3">
+            <p id="section-4.3-3.3.1"><code>entry_digest</code> the entry-digest of the entry the leaf records.<a href="#section-4.3-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-4.3-4">We define <code>leaf_value</code> as<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-4.3-5">
+<pre>
+  def leaf_value(i, ts_leaf_data, entry_digest):
+
+    # H is the hash algorithm identified by the vds value,
+    # SHA-256 (MMR_SHA256) in this example
+    h = hashlib.sha256()
+
+    # A zero byte, then the big endian representation of pos
+    h.update(b"\x00")
+    h.update((i + 1).to_bytes(8, byteorder="big", signed=False))
+    h.update(hashlib.sha256(ts_leaf_data).digest())
+    h.update(entry_digest)
+    return h.digest()
+</pre><a href="#section-4.3-5" class="pilcrow">¶</a>
+</div>
+<p id="section-4.3-6">Example values for MMR_SHA256 are given in <a href="#leaf-value-examples" class="auto internal xref">Appendix A</a>.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="inclusion-proofs">
+<section id="section-5">
+      <h2 id="name-inclusion-proofs">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-inclusion-proofs" class="section-name selfRef">Inclusion Proofs</a>
+      </h2>
+<p id="section-5-1">The CBOR representation of an inclusion proof is<a href="#section-5-1" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-5-2">
+<pre>
+; a node value: the output of H, whose size is fixed by
+; the vds value, for example 32 bytes for MMR_SHA256
+hash = bstr
+
+inclusion-proof = bstr .cbor inclusion-proof-content
+
+inclusion-proof-content = [
+
+  ; zero-based index of a tree node
+  index: uint
+
+  ; path proving the node's inclusion,
+  ; empty when the node is a peak
+  inclusion-path: [ * hash ]
+
+  ; the ts-leaf-data of the node when it
+  ; is a leaf, absent when it is empty
+  ? ts-leaf-data: bstr
+]
+</pre><a href="#section-5-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5-3">Every element of an inclusion-path, a consistency-path or right-peaks is a node value.
+The size of a node value is fixed by the <code>vds</code> value, see <a href="#verifiable-data-structure-values" class="auto internal xref">Table 1</a>.
+A verifier <span class="bcp14">MUST</span> reject a proof in which any such element is not of that size.
+An absent ts-leaf-data is the empty byte string.
+A transparency service <span class="bcp14">MUST</span> omit ts-leaf-data when it is empty, so that an inclusion proof has one encoding.
+Only the value of a leaf depends on ts-leaf-data, so a proof for an interior node does not carry it.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<div id="inclusionproofpath">
+<section id="section-5.1">
+        <h3 id="name-inclusion_proof_path">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-inclusion_proof_path" class="section-name selfRef">inclusion_proof_path</a>
+        </h3>
+<p id="section-5.1-1"><code>inclusion_proof_path(i, c)</code> is used to produce the verification paths for inclusion proofs and consistency proofs.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">Given:<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1-3.1">
+            <p id="section-5.1-3.1.1"><code>c</code> the index of the last node in any tree which contains <code>i</code>.<a href="#section-5.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-3.2">
+            <p id="section-5.1-3.2.1"><code>i</code> the index of the mmr node whose verification path is required.<a href="#section-5.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.1-4">And the methods:<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1-5.1">
+            <p id="section-5.1-5.1.1"><span><a href="#indexheight" class="internal xref">index_height</a> (<a href="#indexheight" class="auto internal xref">Section 10.1</a>)</span> which obtains the zero-based height <code>g</code> of any node.<a href="#section-5.1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.1-6">And the constraints:<a href="#section-5.1-6" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1-7.1">
+            <p id="section-5.1-7.1.1"><code>i &lt;= c</code><a href="#section-5.1-7.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-7.2">
+            <p id="section-5.1-7.2.1">MMR(c+1) is complete, that is, <code>index_height(c+1)</code> is 0.<a href="#section-5.1-7.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.1-8">We define <code>inclusion_proof_path</code> as<a href="#section-5.1-8" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-5.1-9">
+<pre>
+  def inclusion_proof_path(i, c):
+
+    path = []
+
+    g = index_height(i)
+
+    while True:
+
+      # The sibling of i is at i +/- 2^(g+1)
+      siblingoffset = (2 &lt;&lt; g)
+
+      # If the index after i is higher, it is the left parent,
+      # and i is the right sibling
+      if index_height(i+1) &gt; g:
+
+        # The witness to the right sibling is offset behind i
+        isibling = i - siblingoffset + 1
+
+        # The parent of a right sibling is stored immediately
+        # after
+        i += 1
+      else:
+
+        # The witness to a left sibling is offset ahead of i
+        isibling = i + siblingoffset - 1
+
+        # The parent of a left sibling is stored immediately after
+        # its right sibling
+        i += siblingoffset
+
+      # When the computed sibling exceeds the range of MMR(C+1),
+      # we have completed the path
+      if isibling &gt; c:
+          return path
+
+      path.append(isibling)
+
+      # Set g to the height of the next item in the path.
+      g += 1
+</pre><a href="#section-5.1-9" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="cose-receipt-of-inclusion">
+<section id="section-6">
+      <h2 id="name-cose-receipt-of-inclusion">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-cose-receipt-of-inclusion" class="section-name selfRef">COSE Receipt of Inclusion</a>
+      </h2>
+<p id="section-6-1">The cbor representation of the protected header of a receipt of inclusion is:<a href="#section-6-1" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-6-2">
+<pre>
+protected-header-map = {
+  &amp;(alg: 1) =&gt; int
+  &amp;(vds: 395) =&gt; int ; e.g. MMR_SHA256 (TBD_1)
+  * cose-label =&gt; cose-value
+}
+</pre><a href="#section-6-2" class="pilcrow">¶</a>
+</div>
+<ul class="normal">
+<li class="normal" id="section-6-3.1">
+          <p id="section-6-3.1.1">alg (label: 1): <span class="bcp14">REQUIRED</span>. Signature algorithm identifier. Value type: int.<a href="#section-6-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-3.2">
+          <p id="section-6-3.2.1">vds (label: 395): <span class="bcp14">REQUIRED</span>. verifiable data structure algorithm identifier, a value identifying the MMR defined in this document, such as MMR_SHA256, see <a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>. It fixes the hash algorithm <code>H</code>. Value type: int.<a href="#section-6-3.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-6-4">The protected header <span class="bcp14">MUST</span> meet the encoding requirements given in <span><a href="#cose-receipt-of-consistency" class="internal xref">COSE Receipt of Consistency</a> (<a href="#cose-receipt-of-consistency" class="auto internal xref">Section 8</a>)</span>, and a verifier <span class="bcp14">MUST</span> apply the same acceptance rules to it.<a href="#section-6-4" class="pilcrow">¶</a></p>
+<p id="section-6-5">The unprotected header for an inclusion proof signature is:<a href="#section-6-5" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-6-6">
+<pre>
+inclusion-proofs = [ + inclusion-proof ]
+
+verifiable-proofs = {
+  &amp;(inclusion-proof: -1) =&gt; inclusion-proofs
+}
+
+unprotected-header-map = {
+  &amp;(vdp: 396) =&gt; verifiable-proofs
+  * cose-label =&gt; cose-value
+}
+</pre><a href="#section-6-6" class="pilcrow">¶</a>
+</div>
+<p id="section-6-7">The payload of an inclusion proof signature is the accumulator peak that commits the node, which <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> obtains.
+A transparency service <span class="bcp14">MUST</span> sign a receipt of inclusion only for a peak of an accumulator it has signed in a receipt of consistency.
+It can do so by signing, with each receipt of consistency, a receipt of inclusion with an empty inclusion-path for each peak of that accumulator; replacing the inclusion proof of such a receipt gives a receipt of inclusion for any node under the peak.<a href="#section-6-7" class="pilcrow">¶</a></p>
+<p id="section-6-8">In every receipt of inclusion, whether the transparency service or another party assembles it, the inclusion-proofs <span class="bcp14">MUST</span> be in increasing order of the position of the node each proves.
+The order is an encoding and interoperability requirement, not a condition for verifying any single inclusion proof.<a href="#section-6-8" class="pilcrow">¶</a></p>
+<p id="section-6-9">The payload <span class="bcp14">MUST</span> be detached.
+Detaching the payload forces verifiers to recompute the root from the inclusion proof,
+this protects against implementation errors where the signature is verified but the payload merkle root does not match the inclusion proof.<a href="#section-6-9" class="pilcrow">¶</a></p>
+<div id="verifying-the-receipt-of-inclusion">
+<section id="section-6.1">
+        <h3 id="name-verifying-the-receipt-of-in">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-verifying-the-receipt-of-in" class="section-name selfRef">Verifying the Receipt of inclusion</a>
+        </h3>
+<p id="section-6.1-1">A receipt of inclusion proves that a value is the node of the tree at the index of the proof.
+It commits nothing outside the subtree under the peak its path implies: neither the tree size nor the entries before that subtree.
+Receipts of consistency whose accumulators include that peak commit both.
+Verification is the same for every node, leaf or interior.
+Consistency proofs rely on this: a consistency path is the inclusion path of an origin peak in the later tree, and <span><a href="#consistentroots" class="internal xref">consistent_roots</a> (<a href="#consistentroots" class="auto internal xref">Section 8.1.1</a>)</span> proves each origin peak by applying <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> to its node value.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-2">To verify that an entry, for SCITT a candidate Signed Statement, is in the tree, the verifier uses the value of its leaf: <span><a href="#leafvalue" class="internal xref">leaf_value</a> (<a href="#leafvalue" class="auto internal xref">Section 4.3</a>)</span> applied to the index, the ts-leaf-data of the proof and <code>entry-digest</code>, which the verifier computes from the bytes of the entry as <a href="#entries" class="auto internal xref">Section 4.1</a> describes.
+<code>entry-digest</code> <span class="bcp14">MUST NOT</span> be taken from the receipt.
+This defines how the inclusion proofs of this profile are consumed (<span><a href="https://rfc-editor.org/rfc/rfc9942#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>).
+The verifier does not need to check that the index is that of a leaf; see <a href="#leaf-value-separation" class="auto internal xref">Section 12.1</a>.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">Perform the following, in order.
+Verification fails if any step fails.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6.1-4">
+<li id="section-6.1-4.1">
+            <p id="section-6.1-4.1.1">Decode the protected header. It <span class="bcp14">MUST</span> be deterministically encoded as required in <span><a href="#cose-receipt-of-consistency" class="internal xref">COSE Receipt of Consistency</a> (<a href="#cose-receipt-of-consistency" class="auto internal xref">Section 8</a>)</span>; the <code>vds</code> value <span class="bcp14">MUST</span> be one the verifier supports, see <span><a href="#description-of-the-verifiable-data-structure" class="internal xref">Description of the Verifiable Data Structure</a> (<a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>)</span>. Labels the verifier does not recognise are skipped.<a href="#section-6.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.1-4.2">
+            <p id="section-6.1-4.2.1"><span><a href="#indexheight" class="internal xref">index_height</a> (<a href="#indexheight" class="auto internal xref">Section 10.1</a>)</span> of the index plus the length of the inclusion-path <span class="bcp14">MUST NOT</span> exceed 62, the greatest height of a peak (<a href="#conventions-and-definitions" class="auto internal xref">Section 2</a>).<a href="#section-6.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.1-4.3">
+            <p id="section-6.1-4.3.1">Apply <span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span> to the index, the value and the inclusion-path. The result is the peak the path implies.<a href="#section-6.1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.1-4.4">
+            <p id="section-6.1-4.4.1">Set the COSE Sign1 payload to the bytes of that peak and verify the signature of the COSE Sign1.<a href="#section-6.1-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-6.1-5">It is recommended that implementations return a single boolean result for Receipt verification operations, to reduce the chance of accepting a valid signature over an invalid inclusion proof.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
+<p id="section-6.1-6">A verifier that holds a trusted tree size and accumulator can additionally check that the peak the path implies is one of the peaks of that accumulator, which ties the node to that tree size.
+When it does so, the protected <code>vds</code> value <span class="bcp14">MUST</span> equal the <code>vds</code> value of the trusted accumulator.<a href="#section-6.1-6" class="pilcrow">¶</a></p>
+<p id="section-6.1-7">A receipt of inclusion stays valid as the tree grows, and the check above can be made against any trusted accumulator that commits to its peak.
+To make it against a later accumulator, a verifier first verifies the receipt, then extends its path for the accumulator check using a consistency proof from an accumulator containing the receipt's peak, or data from any log replica, including its own, without contacting the log.<a href="#section-6.1-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="includedroot">
+<section id="section-6.2">
+        <h3 id="name-included_root">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-included_root" class="section-name selfRef">included_root</a>
+        </h3>
+<p id="section-6.2-1">The algorithm <code>included_root</code> calculates the accumulator peak for the provided proof and node value.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2-2">Given:<a href="#section-6.2-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.2-3.1">
+            <p id="section-6.2-3.1.1"><code>i</code> is the index the <code>nodeHash</code> is to be shown at<a href="#section-6.2-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-3.2">
+            <p id="section-6.2-3.2.1"><code>nodehash</code> the value whose inclusion is to be shown<a href="#section-6.2-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-3.3">
+            <p id="section-6.2-3.3.1"><code>proof</code> is the path of sibling values committing i.<a href="#section-6.2-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-6.2-4">And the methods:<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.2-5.1">
+            <p id="section-6.2-5.1.1"><span><a href="#indexheight" class="internal xref">index_height</a> (<a href="#indexheight" class="auto internal xref">Section 10.1</a>)</span> which obtains the zero-based height <code>g</code> of any node.<a href="#section-6.2-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-5.2">
+            <p id="section-6.2-5.2.1"><span><a href="#hashpospair64" class="internal xref">hash_pospair64</a> (<a href="#hashpospair64" class="auto internal xref">Section 9.2.1</a>)</span> which applies <code>H</code> to the new node position and its children.<a href="#section-6.2-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-6.2-6">We define <code>included_root</code> as<a href="#section-6.2-6" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-6.2-7">
+<pre>
+  def included_root(i, nodehash, proof):
+
+    root = nodehash
+
+    g = index_height(i)
+
+    for sibling in proof:
+
+      # If the index after i is higher, it is the left parent,
+      # and i is the right sibling
+
+      if index_height(i + 1) &gt; g:
+
+        # The parent of a right sibling is stored immediately after
+
+        i = i + 1
+
+        # Set `root` to `H(i+1 || sibling || root)`
+        root = hash_pospair64(i + 1, sibling, root)
+      else:
+
+        # The parent of a left sibling is stored immediately after
+        # its right sibling.
+
+        i = i + (2 &lt;&lt; g)
+
+        # Set `root` to `H(i+1 || root || sibling)`
+        root = hash_pospair64(i + 1, root, sibling)
+
+      # Set g to the height of the next item in the path.
+      g = g + 1
+
+    # If the path length was zero, the original nodehash is returned
+    return root
+</pre><a href="#section-6.2-7" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="consistency-proof">
+<section id="section-7">
+      <h2 id="name-consistency-proof">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-consistency-proof" class="section-name selfRef">Consistency Proof</a>
+      </h2>
+<p id="section-7-1">A consistency proof shows that the accumulator, defined in <span>[<a href="#ReyzinYakoubov" class="cite xref">ReyzinYakoubov</a>]</span>,
+for tree-size-1 is a prefix of the accumulator for tree-size-2.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">The signature is over the complete accumulator for tree-size-2 obtained using the proof and the, supplied, possibly empty, list of <code>right-peaks</code> which complete the accumulator for tree-size-2.
+The detached payload is the node values of that accumulator concatenated in descending height order.<a href="#section-7-2" class="pilcrow">¶</a></p>
+<p id="section-7-3">The receipt of consistency is defined so that a chain of cumulative consistency proofs can be verified together.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">The cbor representation of a consistency proof is:<a href="#section-7-4" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-7-5">
+<pre>
+consistency-path = [ * hash ]
+
+consistency-proof = bstr .cbor consistency-proof-content
+
+consistency-proof-content = [
+
+  ; previous tree size
+  tree-size-1: uint
+
+  ; latest tree size
+  tree-size-2: uint
+
+  ; the inclusion path from each accumulator peak in
+  ; tree-size-1 to its new peak in tree-size-2.
+  ; empty when tree-size-1 is 0: the empty tree has no peaks
+  consistency-paths: [ * consistency-path ]
+
+  ; the additional peaks that
+  ; complete the accumulator for tree-size-2,
+  ; when appended to those produced by the consistency paths
+  right-peaks: [ * hash ]
+]
+</pre><a href="#section-7-5" class="pilcrow">¶</a>
+</div>
+<div id="consistencyproofpaths">
+<section id="section-7.1">
+        <h3 id="name-consistency_proof_paths">
+<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-consistency_proof_paths" class="section-name selfRef">consistency_proof_paths</a>
+        </h3>
+<p id="section-7.1-1">Produces the verification paths for inclusion of the peaks of tree-size-1 under the peaks of tree-size-2.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.1-2">right-peaks are the node values of the peaks of tree-size-2 that no consistency path leads to, in descending height order.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+<p id="section-7.1-3">Given:<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7.1-4.1">
+            <p id="section-7.1-4.1.1"><code>ifrom</code> is the last index of tree-size-1<a href="#section-7.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.1-4.2">
+            <p id="section-7.1-4.2.1"><code>ito</code> is the last index of tree-size-2<a href="#section-7.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-7.1-5">And the methods:<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7.1-6.1">
+            <p id="section-7.1-6.1.1"><span><a href="#inclusionproofpath" class="internal xref">inclusion_proof_path</a> (<a href="#inclusionproofpath" class="auto internal xref">Section 5.1</a>)</span><a href="#section-7.1-6.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.1-6.2">
+            <p id="section-7.1-6.2.1"><a href="#peaks" class="auto internal xref">Section 10.2</a><a href="#section-7.1-6.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-7.1-7">And the constraints:<a href="#section-7.1-7" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7.1-8.1">
+            <p id="section-7.1-8.1.1"><code>ifrom &lt;= ito</code><a href="#section-7.1-8.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-7.1-9">We define <code>consistency_proof_paths</code> as<a href="#section-7.1-9" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-7.1-10">
+<pre>
+  def consistency_proof_paths(ifrom, ito):
+
+    proof = []
+
+    for i in peaks(ifrom):
+      proof.append(inclusion_proof_path(i, ito))
+
+    return proof
+</pre><a href="#section-7.1-10" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="cose-receipt-of-consistency">
+<section id="section-8">
+      <h2 id="name-cose-receipt-of-consistency">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-cose-receipt-of-consistency" class="section-name selfRef">COSE Receipt of Consistency</a>
+      </h2>
+<p id="section-8-1">The cbor representation of the protected header of a receipt of consistency is:<a href="#section-8-1" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-8-2">
+<pre>
+protected-header-map = {
+  &amp;(alg: 1) =&gt; int
+  &amp;(vds: 395) =&gt; int ; e.g. MMR_SHA256 (TBD_1)
+  &amp;(tree-size-2: -65933) =&gt; uint ; TBD_2, private use until assigned
+  * cose-label =&gt; cose-value
+}
+</pre><a href="#section-8-2" class="pilcrow">¶</a>
+</div>
+<ul class="normal">
+<li class="normal" id="section-8-3.1">
+          <p id="section-8-3.1.1">alg (label: 1): <span class="bcp14">REQUIRED</span>. Signature algorithm identifier. Value type: int.<a href="#section-8-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-8-3.2">
+          <p id="section-8-3.2.1">vds (label: 395): <span class="bcp14">REQUIRED</span>. verifiable data structure algorithm identifier, a value identifying the MMR defined in this document, such as MMR_SHA256, see <a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>. It fixes the hash algorithm <code>H</code>. Value type: int.<a href="#section-8-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-8-3.3">
+          <p id="section-8-3.3.1">tree-size-2 (label: TBD_2): <span class="bcp14">REQUIRED</span>. The tree size to which consistency is proven; the accumulator of this tree size is the detached payload. <span class="bcp14">MUST</span> equal tree-size-2 of the last consistency-proof in the unprotected header. Value type: uint (CBOR major type 0).<a href="#section-8-3.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-8-4">tree-size-1 is not carried in the protected header: the verifier holds the tree size and accumulator it verifies consistency from, as described in <span><a href="#verifying-the-receipt-of-consistency" class="internal xref">Verifying the Receipt of consistency</a> (<a href="#verifying-the-receipt-of-consistency" class="auto internal xref">Section 8.1</a>)</span>.
+A receipt of consistency under this profile that omits the protected tree-size-2 <span class="bcp14">MUST</span> be rejected.<a href="#section-8-4" class="pilcrow">¶</a></p>
+<p id="section-8-5">The protected header <span class="bcp14">MUST</span> be encoded as deterministic CBOR (<span><a href="https://rfc-editor.org/rfc/rfc8949#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC8949" class="cite xref">RFC8949</a>]</span>): definite lengths only, arguments in shortest form, and keys sorted in the bytewise lexicographic order of their encodings.
+The protected header map <span class="bcp14">MUST</span> occupy the whole of the protected header byte string.
+A verifier <span class="bcp14">MUST</span> reject a receipt whose protected header is not so encoded, contains duplicate labels, or contains bytes beyond the protected header map.
+A verifier <span class="bcp14">MUST</span> ignore protected header labels it does not recognise, whatever the type of their values, unless the label is listed in the crit header parameter (<span><a href="https://rfc-editor.org/rfc/rfc9052#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9052" class="cite xref">RFC9052</a>]</span>).
+tree-size-2 need not be listed in crit; a receipt that omits it is rejected regardless.
+These requirements give the protected header a single encoding, so that a verifier can meet the duplicate-label prohibition of <span><a href="https://rfc-editor.org/rfc/rfc9052#section-9" class="relref">Section 9</a> of [<a href="#RFC9052" class="cite xref">RFC9052</a>]</span>, by checking that labels strictly increase, without a general CBOR decoder.<a href="#section-8-5" class="pilcrow">¶</a></p>
+<p id="section-8-6">The unprotected header for a consistency proof signature is:<a href="#section-8-6" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-8-7">
+<pre>
+consistency-proofs = [ + consistency-proof ]
+
+verifiable-proofs = {
+  &amp;(consistency-proof: -2) =&gt; consistency-proofs
+}
+
+unprotected-header-map = {
+  &amp;(vdp: 396) =&gt; verifiable-proofs
+  * cose-label =&gt; cose-value
+}
+</pre><a href="#section-8-7" class="pilcrow">¶</a>
+</div>
+<p id="section-8-8">The payload <span class="bcp14">MUST</span> be detached.
+Detaching the payload forces verifiers to recompute the roots from the consistency proofs.
+This protects against implementation errors where the signature is verified but the payload is not genuinely produced by the included proof.<a href="#section-8-8" class="pilcrow">¶</a></p>
+<div id="verifying-the-receipt-of-consistency">
+<section id="section-8.1">
+        <h3 id="name-verifying-the-receipt-of-co">
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-verifying-the-receipt-of-co" class="section-name selfRef">Verifying the Receipt of consistency</a>
+        </h3>
+<p id="section-8.1-1">Verification accommodates verifying the result of a cumulative series of consistency proofs.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-2">The verifier <span class="bcp14">MUST</span> hold, from a source it already trusts, the <code>vds</code> value, the tree size and the accumulator of the state it is verifying consistency from; these are referred to below as the trusted <code>vds</code> value, the trusted tree size and the trusted accumulator.
+The empty tree, with tree size 0 and an empty accumulator, is a valid trusted state; see <span><a href="#the-empty-tree-as-trusted-state" class="internal xref">The empty tree as trusted state</a> (<a href="#the-empty-tree-as-trusted-state" class="auto internal xref">Section 12.3</a>)</span> for what verification from it establishes.
+A verifier that verifies from the empty tree takes the trusted <code>vds</code> value from the protected header of that receipt; it is thereafter part of the trusted state.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
+<p id="section-8.1-3">Trusted state advances only forwards.
+Step 4 below rejects a receipt whose first consistency-proof starts from any size other than the trusted size, including a receipt that starts from the empty tree once a later state is held.
+A verifier <span class="bcp14">MAY</span> nevertheless choose to accept such a receipt, for example after a ledger has re-issued receipts under new credentials following a key compromise (<span><a href="https://rfc-editor.org/rfc/rfc9943#section-9.4.2" class="relref">Section 9.4.2</a> of [<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>), but it <span class="bcp14">MUST</span> do so as a new verification from a trusted state at the size the receipt declares, discarding the state it previously held, and <span class="bcp14">MUST NOT</span> treat the receipt as a continuation of that state.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
+<p id="section-8.1-4">Perform the following, in order.
+Verification fails if any step fails.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-8.1-5">
+<li id="section-8.1-5.1">
+            <p id="section-8.1-5.1.1">Decode the protected header. It <span class="bcp14">MUST</span> be deterministically encoded as required in <span><a href="#cose-receipt-of-consistency" class="internal xref">COSE Receipt of Consistency</a> (<a href="#cose-receipt-of-consistency" class="auto internal xref">Section 8</a>)</span>; tree-size-2 <span class="bcp14">MUST</span> be present and <span class="bcp14">MUST</span> be an unsigned integer. Labels the verifier does not recognise are skipped.<a href="#section-8.1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-8.1-5.2">
+            <p id="section-8.1-5.2.1">The protected <code>vds</code> value <span class="bcp14">MUST</span> equal the trusted <code>vds</code> value.<a href="#section-8.1-5.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-8.1-5.3">
+            <p id="section-8.1-5.3.1">The protected tree-size-2 <span class="bcp14">MUST</span> equal tree-size-2 of the last consistency-proof.<a href="#section-8.1-5.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-8.1-5.4">
+            <p id="section-8.1-5.4.1">tree-size-1 of the first consistency-proof <span class="bcp14">MUST</span> equal the trusted tree size.<a href="#section-8.1-5.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-8.1-5.5">
+            <p id="section-8.1-5.5.1">Initialize sizefrom to the trusted tree size and accumulatorfrom to the trusted accumulator.<a href="#section-8.1-5.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-8.1-5.6">
+            <p id="section-8.1-5.6.1">For each consistency-proof, in order:<a href="#section-8.1-5.6.1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-8.1-5.6.2">
+<li id="section-8.1-5.6.2.1">
+                <p id="section-8.1-5.6.2.1.1">tree-size-1 of the proof <span class="bcp14">MUST</span> equal sizefrom.<a href="#section-8.1-5.6.2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li id="section-8.1-5.6.2.2">
+                <p id="section-8.1-5.6.2.2.1">Apply <span><a href="#consistentroots" class="internal xref">consistent_roots</a> (<a href="#consistentroots" class="auto internal xref">Section 8.1.1</a>)</span> to sizefrom, tree-size-2 of the proof, accumulatorfrom and the consistency-paths of the proof, obtaining roots and nright.<a href="#section-8.1-5.6.2.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li id="section-8.1-5.6.2.3">
+                <p id="section-8.1-5.6.2.3.1">The length of right-peaks <span class="bcp14">MUST</span> equal nright.<a href="#section-8.1-5.6.2.3.1" class="pilcrow">¶</a></p>
+</li>
+              <li id="section-8.1-5.6.2.4">
+                <p id="section-8.1-5.6.2.4.1">Set accumulatorfrom to roots followed by right-peaks, and sizefrom to tree-size-2 of the proof.<a href="#section-8.1-5.6.2.4.1" class="pilcrow">¶</a></p>
+</li>
+            </ol>
+</li>
+          <li id="section-8.1-5.7">
+            <p id="section-8.1-5.7.1">Use the final accumulatorfrom as the detached payload and verify the signature of the COSE Sign1.<a href="#section-8.1-5.7.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-8.1-6"><code>consistent_roots</code> requires the proof to have exactly the shape the two sizes imply: tree-size-2 <span class="bcp14">MUST</span> be a complete MMR size; each consistency path <span class="bcp14">MUST</span> have exactly the length that <span><a href="#inclusionproofpath" class="internal xref">inclusion_proof_path</a> (<a href="#inclusionproofpath" class="auto internal xref">Section 5.1</a>)</span> produces for its peak; and every path leading to the same peak of tree-size-2 <span class="bcp14">MUST</span> produce the same value.
+The number of roots it returns and the number of right-peaks it requires are fixed by the two sizes.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
+<p id="section-8.1-7">It is recommended that implementations return a single boolean result for Receipt verification operations, to reduce the chance of accepting a valid signature over an invalid consistency proof.<a href="#section-8.1-7" class="pilcrow">¶</a></p>
+<div id="consistentroots">
+<section id="section-8.1.1">
+          <h4 id="name-consistent_roots">
+<a href="#section-8.1.1" class="section-number selfRef">8.1.1. </a><a href="#name-consistent_roots" class="section-name selfRef">consistent_roots</a>
+          </h4>
+<p id="section-8.1.1-1"><code>consistent_roots</code> returns the peaks of the accumulator for tree-size-2 that the proof proves from the accumulator for tree-size-1, in descending height order, together with the number of right-peaks the prover must supply to complete that accumulator.
+It requires the proof to have exactly the shape the two tree sizes imply.<a href="#section-8.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1.1-2">For a complete MMR the set bits of <span><a href="#leafcount" class="internal xref">leaf_count</a> (<a href="#leafcount" class="auto internal xref">Section 10.3</a>)</span><code>(size - 1)</code> are the heights of the accumulator peaks, from the highest bit to the lowest, which is accumulator order.
+Let <code>split</code> be the highest bit on which the leaf counts of the two sizes differ.
+Because tree-size-2 is greater than tree-size-1, the target has that bit set and the origin does not.
+An origin peak above <code>split</code> is also a peak of the target: its path is empty and its value is returned unchanged.
+Every origin peak below <code>split</code> is committed by the target peak of height <code>split</code>: its path has length <code>split - h</code>, and every such path <span class="bcp14">MUST</span> produce the same value.
+The remaining peaks of the target are below every origin peak, so no path reaches them; the prover supplies them as right-peaks and their number is returned.<a href="#section-8.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-8.1.1-3">Given:<a href="#section-8.1.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.1.1-4.1">
+              <p id="section-8.1.1-4.1.1"><code>sizefrom</code> the trusted tree size, tree-size-1.<a href="#section-8.1.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-4.2">
+              <p id="section-8.1.1-4.2.1"><code>sizeto</code> the tree size consistency is proven to, tree-size-2.<a href="#section-8.1.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-4.3">
+              <p id="section-8.1.1-4.3.1"><code>accumulatorfrom</code> the node values of the accumulator for <code>sizefrom</code>.<a href="#section-8.1.1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-4.4">
+              <p id="section-8.1.1-4.4.1"><code>proofs</code> the consistency-paths, one for each entry in <code>accumulatorfrom</code>.<a href="#section-8.1.1-4.4.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-8.1.1-5">And the methods:<a href="#section-8.1.1-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.1.1-6.1">
+              <p id="section-8.1.1-6.1.1"><span><a href="#includedroot" class="internal xref">included_root</a> (<a href="#includedroot" class="auto internal xref">Section 6.2</a>)</span><a href="#section-8.1.1-6.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-6.2">
+              <p id="section-8.1.1-6.2.1"><span><a href="#leafcount" class="internal xref">leaf_count</a> (<a href="#leafcount" class="auto internal xref">Section 10.3</a>)</span><a href="#section-8.1.1-6.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-6.3">
+              <p id="section-8.1.1-6.3.1"><span><a href="#mmrsizeforleafcount" class="internal xref">mmr_size_for_leaf_count</a> (<a href="#mmrsizeforleafcount" class="auto internal xref">Section 10.4</a>)</span><a href="#section-8.1.1-6.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-6.4">
+              <p id="section-8.1.1-6.4.1"><span><a href="#bitlength" class="internal xref">bit_length</a> (<a href="#bitlength" class="auto internal xref">Appendix B.3</a>)</span><a href="#section-8.1.1-6.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-6.5">
+              <p id="section-8.1.1-6.5.1"><span><a href="#onescount" class="internal xref">ones_count</a> (<a href="#onescount" class="auto internal xref">Appendix B.5</a>)</span><a href="#section-8.1.1-6.5.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-8.1.1-7">And the constraints:<a href="#section-8.1.1-7" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.1.1-8.1">
+              <p id="section-8.1.1-8.1.1"><code>sizefrom &lt; sizeto</code><a href="#section-8.1.1-8.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-8.2">
+              <p id="section-8.1.1-8.2.1"><code>sizeto</code> is a complete MMR size.<a href="#section-8.1.1-8.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-8.1.1-8.3">
+              <p id="section-8.1.1-8.3.1"><code>sizefrom</code> is a complete MMR size, or 0. This is not checked: every trusted size was itself a checked tree-size-2.<a href="#section-8.1.1-8.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-8.1.1-9">We define <code>consistent_roots</code> as<a href="#section-8.1.1-9" class="pilcrow">¶</a></p>
+<div class="breakable lang-python sourcecode" id="section-8.1.1-10">
+<pre>
+  def consistent_roots(
+      sizefrom, sizeto, accumulatorfrom, proofs):
+
+    # if sizeto &lt;= sizefrom -&gt; ERROR
+
+    leavesto = leaf_count(sizeto - 1)
+    # if mmr_size_for_leaf_count(leavesto) != sizeto -&gt; ERROR
+
+    if sizefrom &gt; 0:
+      leavesfrom = leaf_count(sizefrom - 1)
+    else:
+      leavesfrom = 0
+
+    n = ones_count(leavesfrom)
+    # if length(accumulatorfrom) != n -&gt; ERROR
+    # if length(proofs) != n -&gt; ERROR
+
+    nto = ones_count(leavesto)
+    if n == 0:
+      return [], nto
+
+    # The highest bit on which the leaf counts differ.
+    split = bit_length(leavesfrom ^ leavesto) - 1
+
+    roots = []
+
+    # The number of nodes preceding the sub tree of the
+    # current origin peak. A peak of height h is at
+    # offset + 2^(h+1) - 2, and its sub tree has 2^(h+1) - 1 nodes.
+    offset = 0
+    i = 0
+
+    # Origin peaks above the split are peaks of the target.
+    # The path is not read; requiring it to be empty
+    # rejects unused material.
+    for h in range(bit_length(leavesfrom) - 1, split, -1):
+      if not (leavesfrom &gt;&gt; h) &amp; 1:
+        continue
+      # if length(proofs[i]) != 0 -&gt; ERROR
+      roots.append(accumulatorfrom[i])
+      offset += (1 &lt;&lt; (h + 1)) - 1
+      i += 1
+
+    # Origin peaks below the split are all committed by the
+    # target peak of height split, so each path has length
+    # split - h and every path must produce the same value.
+    above = len(roots)
+    root = None
+    for h in range(split - 1, -1, -1):
+      if not (leavesfrom &gt;&gt; h) &amp; 1:
+        continue
+      # if length(proofs[i]) != split - h -&gt; ERROR
+      subtree = (1 &lt;&lt; (h + 1)) - 1
+      proven = included_root(
+          offset + subtree - 1, accumulatorfrom[i], proofs[i])
+      if i == above:
+        root = proven
+      # elif proven != root -&gt; ERROR
+      offset += subtree
+      i += 1
+
+    if n &gt; above:
+      roots.append(root)
+
+    return roots, nto - len(roots)
+</pre><a href="#section-8.1.1-10" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="appending-a-leaf">
+<section id="section-9">
+      <h2 id="name-appending-a-leaf">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-appending-a-leaf" class="section-name selfRef">Appending a leaf</a>
+      </h2>
+<p id="section-9-1">An algorithm for appending to a tree maintained in post order layout is provided.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<div id="addleafhash">
+<section id="section-9.1">
+        <h3 id="name-add_leaf_hash">
+<a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-add_leaf_hash" class="section-name selfRef">add_leaf_hash</a>
+        </h3>
+<p id="section-9.1-1">When a new node is appended, if its height matches the height of its immediate predecessor, then the two equal height siblings <span class="bcp14">MUST</span> be merged.
+Merging is defined as the append of a new node which takes the adjacent peaks as its left and right children.
+This process <span class="bcp14">MUST</span> proceed until there are no more completable sub trees.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+<p id="section-9.1-2"><code>add_leaf_hash(f)</code> adds the leaf hash value f to the tree.<a href="#section-9.1-2" class="pilcrow">¶</a></p>
+<p id="section-9.1-3">Given:<a href="#section-9.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9.1-4.1">
+            <p id="section-9.1-4.1.1"><code>f</code> the value of the leaf, from <span><a href="#leafvalue" class="internal xref">leaf_value</a> (<a href="#leafvalue" class="auto internal xref">Section 4.3</a>)</span> for the index the leaf will occupy, which is the number of nodes in <code>db</code> before the append.<a href="#section-9.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-9.1-4.2">
+            <p id="section-9.1-4.2.1"><code>db</code> an interface supporting <code>append(entry) -&gt; count</code> and <code>get(index) -&gt; entry</code> methods.
+<code>append</code> stores the entry and returns the number of nodes in the store after the append, which is the index at which the next node will be stored.<a href="#section-9.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-9.1-5">And the methods:<a href="#section-9.1-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9.1-6.1">
+            <p id="section-9.1-6.1.1"><span><a href="#indexheight" class="internal xref">index_height</a> (<a href="#indexheight" class="auto internal xref">Section 10.1</a>)</span><a href="#section-9.1-6.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-9.1-6.2">
+            <p id="section-9.1-6.2.1"><a href="#hashpospair64" class="auto internal xref">Section 9.2.1</a><a href="#section-9.1-6.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-9.1-7">We define <code>add_leaf_hash</code> as<a href="#section-9.1-7" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-9.1-8">
+<pre>
+  def add_leaf_hash(db, f: bytes):
+
+    # Set g to 0, the height of the leaf item f
+    g = 0
+
+    # Set i to the index the next node will occupy, which is the
+    # number of nodes after appending f
+    i = db.append(f)
+
+    # While the node that would be stored at i is a parent, which
+    # is exactly when MMR(i) is not complete (#looptarget)
+    while index_height(i) &gt; g:
+
+      # Set ileft to the index of the left child of i,
+      # which is i - 2^(g+1)
+
+      ileft = i - (2 &lt;&lt; g)
+
+      # Set iright to the index of the right child of i,
+      # which is i - 1
+
+      iright = i - 1
+
+      # Set v to H(i + 1 || Get(ileft) || Get(iright))
+      # Set i to the result of invoking Append(v)
+
+      i = db.append(
+        hash_pospair64(i+1, db.get(ileft), db.get(iright)))
+
+      # Set g to the height of the node just appended, which is g + 1
+      g += 1
+
+    # i is the number of nodes, the MMR size after the append
+    return i
+</pre><a href="#section-9.1-8" class="pilcrow">¶</a>
+</div>
+<p id="section-9.1-9"><code>add_leaf_hash</code> returns the MMR size after the append, which is a complete MMR size.
+The index of the leaf itself is one less than the value of <code>i</code> immediately after the first append.<a href="#section-9.1-9" class="pilcrow">¶</a></p>
+<p id="section-9.1-10">Because <code>f</code> binds the index of the leaf, it can only be computed once that index is known.
+An implementation that may retry an append, or that can race another writer for the index, <span class="bcp14">MUST</span> compute <code>f</code> again for the index at which the leaf is finally stored.<a href="#section-9.1-10" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="node-values">
+<section id="section-9.2">
+        <h3 id="name-node-values">
+<a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-node-values" class="section-name selfRef">Node values</a>
+        </h3>
+<p id="section-9.2-1">Interior nodes in the tree <span class="bcp14">MUST</span> prefix the value provided to <code>H(x)</code> with <code>pos</code>.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
+<p id="section-9.2-2">The value <code>v</code> for any interior node <span class="bcp14">MUST</span> be <code>H(pos || Get(LEFT_CHILD) || Get(RIGHT_CHILD))</code><a href="#section-9.2-2" class="pilcrow">¶</a></p>
+<p id="section-9.2-3">Leaf values are defined in <a href="#leaf-values" class="auto internal xref">Section 4</a>; the algorithm for leaf addition is provided the leaf value directly.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
+<div id="hashpospair64">
+<section id="section-9.2.1">
+          <h4 id="name-hash_pospair64">
+<a href="#section-9.2.1" class="section-number selfRef">9.2.1. </a><a href="#name-hash_pospair64" class="section-name selfRef">hash_pospair64</a>
+          </h4>
+<p id="section-9.2.1-1">Returns <code>H(pos || a || b)</code><a href="#section-9.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-9.2.1-2">Given:<a href="#section-9.2.1-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9.2.1-3.1">
+              <p id="section-9.2.1-3.1.1"><code>pos</code> the one-based position of the node being computed<a href="#section-9.2.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-9.2.1-3.2">
+              <p id="section-9.2.1-3.2.1"><code>a</code> the first value to include in the hash after <code>pos</code><a href="#section-9.2.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-9.2.1-3.3">
+              <p id="section-9.2.1-3.3.1"><code>b</code> the second value to include in the hash after <code>pos</code><a href="#section-9.2.1-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-9.2.1-4">And the constraints:<a href="#section-9.2.1-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9.2.1-5.1">
+              <p id="section-9.2.1-5.1.1"><code>pos &lt; 2^64</code><a href="#section-9.2.1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-9.2.1-5.2">
+              <p id="section-9.2.1-5.2.1"><code>a</code> and <code>b</code> <span class="bcp14">MUST</span> be node values produced by <code>H</code>.<a href="#section-9.2.1-5.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-9.2.1-6">We define <code>hash_pospair64</code> as<a href="#section-9.2.1-6" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-9.2.1-7">
+<pre>
+  def hash_pospair64(pos, a, b):
+
+    # H is the hash algorithm identified by the vds value,
+    # SHA-256 (MMR_SHA256) in this example
+    h = hashlib.sha256()
+
+    # Take the big endian representation of pos
+    h.update(pos.to_bytes(8, byteorder="big", signed=False))
+    h.update(a)
+    h.update(b)
+    return h.digest()
+</pre><a href="#section-9.2.1-7" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="essential-supporting-algorithms">
+<section id="section-10">
+      <h2 id="name-essential-supporting-algori">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-essential-supporting-algori" class="section-name selfRef">Essential supporting algorithms</a>
+      </h2>
+<div id="indexheight">
+<section id="section-10.1">
+        <h3 id="name-index_height">
+<a href="#section-10.1" class="section-number selfRef">10.1. </a><a href="#name-index_height" class="section-name selfRef">index_height</a>
+        </h3>
+<p id="section-10.1-1"><code>index_height(i)</code> returns the zero-based height <code>g</code> of the node index <code>i</code><a href="#section-10.1-1" class="pilcrow">¶</a></p>
+<p id="section-10.1-2">Given:<a href="#section-10.1-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.1-3.1">
+            <p id="section-10.1-3.1.1"><code>i</code> the index of any mmr node.<a href="#section-10.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.1-4">We define <code>index_height</code> as<a href="#section-10.1-4" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-10.1-5">
+<pre>
+  def index_height(i) -&gt; int:
+    pos = i + 1
+    while not all_ones(pos):
+      pos = pos - most_sig_bit(pos) + 1
+
+    return bit_length(pos) - 1
+</pre><a href="#section-10.1-5" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="peaks">
+<section id="section-10.2">
+        <h3 id="name-peaks">
+<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-peaks" class="section-name selfRef">peaks</a>
+        </h3>
+<p id="section-10.2-1"><code>peaks(i)</code> returns the peak indices for <code>MMR(i+1)</code>, which is also its accumulator.<a href="#section-10.2-1" class="pilcrow">¶</a></p>
+<p id="section-10.2-2">Requires MMR(i+1) to be complete.
+MMR(i+1) is complete if and only if <code>index_height(i+1)</code> is 0, that is, the next node to be appended would be a leaf; see <span><a href="#conventions-and-definitions" class="internal xref">Conventions and Definitions</a> (<a href="#conventions-and-definitions" class="auto internal xref">Section 2</a>)</span>.<a href="#section-10.2-2" class="pilcrow">¶</a></p>
+<p id="section-10.2-3">Given:<a href="#section-10.2-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.2-4.1">
+            <p id="section-10.2-4.1.1"><code>i</code> the index of any mmr node.<a href="#section-10.2-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.2-5">We define <code>peaks</code><a href="#section-10.2-5" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-10.2-6">
+<pre>
+  def peaks(i):
+    peak = 0
+    peaks = []
+    s = i+1
+    while s != 0:
+      # find the highest peak size in the current MMR(s)
+      highest_size = (1 &lt;&lt; log2floor(s+1)) - 1
+      peak = peak + highest_size
+      peaks.append(peak-1)
+      s -= highest_size
+
+    return peaks
+</pre><a href="#section-10.2-6" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="leafcount">
+<section id="section-10.3">
+        <h3 id="name-leaf_count">
+<a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-leaf_count" class="section-name selfRef">leaf_count</a>
+        </h3>
+<p id="section-10.3-1"><code>leaf_count(i)</code> returns the number of leaves in <code>MMR(i+1)</code>.<a href="#section-10.3-1" class="pilcrow">¶</a></p>
+<p id="section-10.3-2">The bits of the count also form a mask with a single bit set for each peak in the accumulator, where the bit position is the height of the peak.
+Read from the highest bit to the lowest, the set bits give the accumulator peaks in order.<a href="#section-10.3-2" class="pilcrow">¶</a></p>
+<p id="section-10.3-3">Given:<a href="#section-10.3-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.3-4.1">
+            <p id="section-10.3-4.1.1"><code>i</code> the index of any mmr node.<a href="#section-10.3-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.3-5">And the methods:<a href="#section-10.3-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.3-6.1">
+            <p id="section-10.3-6.1.1"><span><a href="#bitlength" class="internal xref">bit_length</a> (<a href="#bitlength" class="auto internal xref">Appendix B.3</a>)</span><a href="#section-10.3-6.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.3-7">We define <code>leaf_count</code> as<a href="#section-10.3-7" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-10.3-8">
+<pre>
+  def leaf_count(i):
+    s = i + 1
+
+    peaksize = (1 &lt;&lt; bit_length(s)) - 1
+    peakmap = 0
+    while peaksize &gt; 0:
+      peakmap &lt;&lt;= 1
+      if s &gt;= peaksize:
+        s -= peaksize
+        peakmap |= 1
+      peaksize &gt;&gt;= 1
+
+    return peakmap
+</pre><a href="#section-10.3-8" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="mmrsizeforleafcount">
+<section id="section-10.4">
+        <h3 id="name-mmr_size_for_leaf_count">
+<a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-mmr_size_for_leaf_count" class="section-name selfRef">mmr_size_for_leaf_count</a>
+        </h3>
+<p id="section-10.4-1"><code>mmr_size_for_leaf_count(leaves)</code> returns the number of nodes in the complete MMR with <code>leaves</code> leaves.<a href="#section-10.4-1" class="pilcrow">¶</a></p>
+<p id="section-10.4-2">Every leaf adds itself and one interior node for each binary carry, and each peak is a carry that has not happened.
+Because <code>leaf_count</code> rounds an incomplete size down to the largest complete MMR below it, <code>mmr_size_for_leaf_count(leaf_count(size - 1)) == size</code> holds exactly when <code>size</code> is a complete MMR size.<a href="#section-10.4-2" class="pilcrow">¶</a></p>
+<p id="section-10.4-3">Given:<a href="#section-10.4-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.4-4.1">
+            <p id="section-10.4-4.1.1"><code>leaves</code> a leaf count.<a href="#section-10.4-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.4-5">And the methods:<a href="#section-10.4-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.4-6.1">
+            <p id="section-10.4-6.1.1"><span><a href="#onescount" class="internal xref">ones_count</a> (<a href="#onescount" class="auto internal xref">Appendix B.5</a>)</span><a href="#section-10.4-6.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.4-7">We define <code>mmr_size_for_leaf_count</code> as<a href="#section-10.4-7" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="section-10.4-8">
+<pre>
+  def mmr_size_for_leaf_count(leaves):
+    return 2 * leaves - ones_count(leaves)
+</pre><a href="#section-10.4-8" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="privacy-considerations">
+<section id="section-11">
+      <h2 id="name-privacy-considerations">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-11-1">See the privacy considerations section of <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<p id="section-11-2">A leaf commits a digest of its entry, not the entry itself.
+Confidentiality of entry contents, including resistance to guess-and-confirm of low-entropy entries, is the responsibility of the application that defines the entry (for SCITT, see the privacy considerations of <span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>).
+The ts-leaf-data of a leaf is carried in every receipt of inclusion for it, so a transparency service should not commit confidential values in it.<a href="#section-11-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-12">
+      <h2 id="name-security-considerations">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-12-1">The security considerations of <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> apply.<a href="#section-12-1" class="pilcrow">¶</a></p>
+<div id="leaf-value-separation">
+<section id="section-12.1">
+        <h3 id="name-leaf-value-separation">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-leaf-value-separation" class="section-name selfRef">Leaf value separation</a>
+        </h3>
+<p id="section-12.1-1">Leaf values are separated from interior values by the length of their pre-images, not by a prefix as in <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
+A leaf pre-image is <code>2N + 9</code> bytes and an interior pre-image is <code>2N + 8</code> bytes, so taking an interior node for a leaf, or a leaf for an interior node, requires a collision in <code>H</code>.
+Verification therefore needs no check that an index is that of a leaf: a leaf value at an interior index, or an interior node value at a leaf index, does not verify.
+A verifier that accepts <code>entry-digest</code> or a leaf value from the presenter of a receipt, instead of computing them from the entry, establishes only that some node is in the tree, not that the entry is.<a href="#section-12.1-1" class="pilcrow">¶</a></p>
+<p id="section-12.1-2">The transparency service chooses <code>ts-leaf-data</code>, and its meaning is the transparency service's statement.
+A different <code>ts-leaf-data</code> for a leaf gives a different tree.
+A receipt of consistency exposes that only to a verifier whose trusted tree size includes the leaf: a tree size that does not include the leaf does not commit it, so trees that differ only in later leaves are both consistent with it.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="declared-tree-sizes">
+<section id="section-12.2">
+        <h3 id="name-declared-tree-sizes">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-declared-tree-sizes" class="section-name selfRef">Declared tree sizes</a>
+        </h3>
+<p id="section-12.2-1">The shape of a consistency proof does not fix tree-size-2 when there are right-peaks: a right-peak carries no height, so the same consistency paths and right-peaks complete the accumulator of every tree size that adds the same number of peaks.
+A verifier that takes tree-size-2 from the unprotected proof, or omits the comparison with the protected tree-size-2, lets the presenter choose the size it records, and the ledger's next receipt then fails against that state although the ledger has behaved correctly.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="the-empty-tree-as-trusted-state">
+<section id="section-12.3">
+        <h3 id="name-the-empty-tree-as-trusted-s">
+<a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-the-empty-tree-as-trusted-s" class="section-name selfRef">The empty tree as trusted state</a>
+        </h3>
+<p id="section-12.3-1">Every accumulator is consistent with the empty tree.
+A verifier that verifies from the empty tree places all of its trust in the signing key, the signed <code>vds</code> value and the signed tree-size-2; the hash algorithm and size it records are the signer's assertion, not values derived from a state it held.
+The rules for accepting such a receipt once a later state is held are given in <span><a href="#verifying-the-receipt-of-consistency" class="internal xref">Verifying the Receipt of consistency</a> (<a href="#verifying-the-receipt-of-consistency" class="auto internal xref">Section 8.1</a>)</span>.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="hash-algorithm">
+<section id="section-12.4">
+        <h3 id="name-hash-algorithm">
+<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-hash-algorithm" class="section-name selfRef">Hash algorithm</a>
+        </h3>
+<p id="section-12.4-1">A log uses one hash algorithm for its lifetime, as in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-9" class="relref">Section 9</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
+Consistency verification carries origin peaks above the split and the right-peaks without rehashing them, so a verifier that does not compare the protected <code>vds</code> value with its trusted one can be left holding peaks computed with two hash algorithms.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-13">
+      <h2 id="name-iana-considerations">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<div id="additions-to-existing-registries">
+<section id="section-13.1">
+        <h3 id="name-additions-to-existing-regis">
+<a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-additions-to-existing-regis" class="section-name selfRef">Additions to Existing Registries</a>
+        </h3>
+<div id="cose-verifiable-data-structure-algorithms">
+<section id="section-13.1.1">
+          <h4 id="name-cose-verifiable-data-struct">
+<a href="#section-13.1.1" class="section-number selfRef">13.1.1. </a><a href="#name-cose-verifiable-data-struct" class="section-name selfRef">COSE Verifiable Data Structure Algorithms</a>
+          </h4>
+<p id="section-13.1.1-1">IANA is requested to add the following value to the "COSE Verifiable Data Structure Algorithms" registry established by <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>.
+Values for other hash algorithms may be registered by other specifications, as described in <a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>.<a href="#section-13.1.1-1" class="pilcrow">¶</a></p>
+<span id="name-additions-to-the-cose-verif"></span><div id="iana-vds-algorithms">
+<table class="left" id="table-2">
+            <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-additions-to-the-cose-verif" class="selfRef">Additions to the COSE Verifiable Data Structure Algorithms registry</a>
+            </caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Name</th>
+                <th class="text-left" rowspan="1" colspan="1">Value</th>
+                <th class="text-left" rowspan="1" colspan="1">Description</th>
+                <th class="text-left" rowspan="1" colspan="1">Change Controller</th>
+                <th class="text-left" rowspan="1" colspan="1">Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">MMR_SHA256</td>
+                <td class="text-left" rowspan="1" colspan="1">TBD_1</td>
+                <td class="text-left" rowspan="1" colspan="1">SHA-256 Merkle Mountain Range</td>
+                <td class="text-left" rowspan="1" colspan="1">IETF</td>
+                <td class="text-left" rowspan="1" colspan="1">RFCthis</td>
+              </tr>
+            </tbody>
+          </table>
+</div>
+</section>
+</div>
+<div id="cose-verifiable-data-structure-proofs">
+<section id="section-13.1.2">
+          <h4 id="name-cose-verifiable-data-structu">
+<a href="#section-13.1.2" class="section-number selfRef">13.1.2. </a><a href="#name-cose-verifiable-data-structu" class="section-name selfRef">COSE Verifiable Data Structure Proofs</a>
+          </h4>
+<p id="section-13.1.2-1"><span><a href="https://rfc-editor.org/rfc/rfc9942#section-8.2.1" class="relref">Section 8.2.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> requires each entry in the "COSE Verifiable Data Structure Algorithms" registry to have corresponding entries in the "COSE Verifiable Data Structure Proofs" registry.
+IANA is requested to add the following entries for MMR_SHA256 to that registry:<a href="#section-13.1.2-1" class="pilcrow">¶</a></p>
+<span id="name-additions-to-the-cose-verifi"></span><div id="iana-vds-proofs">
+<table class="left" id="table-3">
+            <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-additions-to-the-cose-verifi" class="selfRef">Additions to the COSE Verifiable Data Structure Proofs registry</a>
+            </caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Verifiable Data Structure</th>
+                <th class="text-left" rowspan="1" colspan="1">Name</th>
+                <th class="text-left" rowspan="1" colspan="1">Label</th>
+                <th class="text-left" rowspan="1" colspan="1">CBOR Type</th>
+                <th class="text-left" rowspan="1" colspan="1">Description</th>
+                <th class="text-left" rowspan="1" colspan="1">Change Controller</th>
+                <th class="text-left" rowspan="1" colspan="1">Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">TBD_1</td>
+                <td class="text-left" rowspan="1" colspan="1">inclusion proofs</td>
+                <td class="text-left" rowspan="1" colspan="1">-1</td>
+                <td class="text-left" rowspan="1" colspan="1">array (of bstr)</td>
+                <td class="text-left" rowspan="1" colspan="1">Proof of inclusion under an accumulator peak</td>
+                <td class="text-left" rowspan="1" colspan="1">IETF</td>
+                <td class="text-left" rowspan="1" colspan="1">
+                  <a href="#inclusion-proofs" class="auto internal xref">Section 5</a> of RFCthis</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">TBD_1</td>
+                <td class="text-left" rowspan="1" colspan="1">consistency proofs</td>
+                <td class="text-left" rowspan="1" colspan="1">-2</td>
+                <td class="text-left" rowspan="1" colspan="1">array (of bstr)</td>
+                <td class="text-left" rowspan="1" colspan="1">Proof of append-only property</td>
+                <td class="text-left" rowspan="1" colspan="1">IETF</td>
+                <td class="text-left" rowspan="1" colspan="1">
+                  <a href="#consistency-proof" class="auto internal xref">Section 7</a> of RFCthis</td>
+              </tr>
+            </tbody>
+          </table>
+</div>
+</section>
+</div>
+<div id="cose-header-parameters">
+<section id="section-13.1.3">
+          <h4 id="name-cose-header-parameters">
+<a href="#section-13.1.3" class="section-number selfRef">13.1.3. </a><a href="#name-cose-header-parameters" class="section-name selfRef">COSE Header Parameters</a>
+          </h4>
+<p id="section-13.1.3-1">IANA is requested to add the following entry to the "COSE Header Parameters" registry (<span><a href="https://rfc-editor.org/rfc/rfc9052#section-11.1" class="relref">Section 11.1</a> of [<a href="#RFC9052" class="cite xref">RFC9052</a>]</span>), in the Specification Required range:<a href="#section-13.1.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-13.1.3-2.1">
+              <p id="section-13.1.3-2.1.1">Name: tree-size-2<a href="#section-13.1.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-13.1.3-2.2">
+              <p id="section-13.1.3-2.2.1">Label: TBD_2<a href="#section-13.1.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-13.1.3-2.3">
+              <p id="section-13.1.3-2.3.1">Value Type: uint<a href="#section-13.1.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-13.1.3-2.4">
+              <p id="section-13.1.3-2.4.1">Value Registry: none<a href="#section-13.1.3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-13.1.3-2.5">
+              <p id="section-13.1.3-2.5.1">Description: The tree size to which a receipt of consistency proves consistency, and whose accumulator is its payload<a href="#section-13.1.3-2.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-13.1.3-2.6">
+              <p id="section-13.1.3-2.6.1">Reference: RFCthis<a href="#section-13.1.3-2.6.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-13.1.3-3">Until this label is assigned, implementations use the private use value -65933 for tree-size-2.<a href="#section-13.1.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="new-registries">
+<section id="section-13.2">
+        <h3 id="name-new-registries">
+<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-new-registries" class="section-name selfRef">New Registries</a>
+        </h3>
+<p id="section-13.2-1">This document requests no new registries.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-14">
+      <h2 id="name-references">
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-14.1">
+        <h3 id="name-normative-references">
+<a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="FIPS180-4">[FIPS180-4]</dt>
+        <dd>
+<span class="refAuthor">National Institute of Standards and Technology</span>, <span class="refTitle">"Secure Hash Standard (SHS)"</span>, <span class="seriesInfo">FIPS PUB 180-4</span>, <time datetime="2015-08" class="refDate">August 2015</time>, <span>&lt;<a href="https://doi.org/10.6028/NIST.FIPS.180-4">https://doi.org/10.6028/NIST.FIPS.180-4</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-scitt-receipts-ccf-profile">[I-D.ietf-scitt-receipts-ccf-profile]</dt>
+        <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, <span class="refAuthor">Fournet, C.</span>, and <span class="refAuthor">A. Chamayou</span>, <span class="refTitle">"CCF Profile for COSE Receipts"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-scitt-receipts-ccf-profile-06</span>, <time datetime="2026-10-22" class="refDate">22 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-receipts-ccf-profile-06">https://datatracker.ietf.org/doc/html/draft-ietf-scitt-receipts-ccf-profile-06</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8949">[RFC8949]</dt>
+        <dd>
+<span class="refAuthor">Bormann, C.</span> and <span class="refAuthor">P. Hoffman</span>, <span class="refTitle">"Concise Binary Object Representation (CBOR)"</span>, <span class="seriesInfo">STD 94</span>, <span class="seriesInfo">RFC 8949</span>, <span class="seriesInfo">DOI 10.17487/RFC8949</span>, <time datetime="2020-12" class="refDate">December 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8949">https://www.rfc-editor.org/rfc/rfc8949</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9052">[RFC9052]</dt>
+        <dd>
+<span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Structures and Process"</span>, <span class="seriesInfo">STD 96</span>, <span class="seriesInfo">RFC 9052</span>, <span class="seriesInfo">DOI 10.17487/RFC9052</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9052">https://www.rfc-editor.org/rfc/rfc9052</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9942">[RFC9942]</dt>
+        <dd>
+<span class="refAuthor">Steele, O.</span>, <span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, and <span class="refAuthor">C. Fournet</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE) Receipts"</span>, <span class="seriesInfo">RFC 9942</span>, <span class="seriesInfo">DOI 10.17487/RFC9942</span>, <time datetime="2026-06" class="refDate">June 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9942">https://www.rfc-editor.org/rfc/rfc9942</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9943">[RFC9943]</dt>
+      <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, <span class="refAuthor">Fournet, C.</span>, <span class="refAuthor">Deshpande, Y.</span>, and <span class="refAuthor">S. Lasker</span>, <span class="refTitle">"An Architecture for Trustworthy and Transparent Digital Supply Chains"</span>, <span class="seriesInfo">RFC 9943</span>, <span class="seriesInfo">DOI 10.17487/RFC9943</span>, <time datetime="2026-06" class="refDate">June 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9943">https://www.rfc-editor.org/rfc/rfc9943</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-14.2">
+        <h3 id="name-informative-references">
+<a href="#section-14.2" class="section-number selfRef">14.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="CrosbyWallach">[CrosbyWallach]</dt>
+        <dd>
+<span class="refAuthor">Crosby, S. A.</span> and <span class="refAuthor">D. S. Wallach</span>, <span class="refTitle">"Efficient Data Structures for Tamper-Evident Logging"</span>, <time datetime="2009" class="refDate">2009</time>, <span>&lt;<a href="https://static.usenix.org/event/sec09/tech/full_papers/crosby.pdf">https://static.usenix.org/event/sec09/tech/full_papers/crosby.pdf</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="KnuthTBT">[KnuthTBT]</dt>
+        <dd>
+<span class="refAuthor">Knuth, D. E.</span>, <span class="refTitle">"The Art of Computer Programming, Volume 1: Fundamental Algorithms, Section 2.3.1 Traversing Binary Trees"</span>, <span>n.d.</span>, <span>&lt;<a href="https://www-cs-faculty.stanford.edu/~knuth/taocp.html">https://www-cs-faculty.stanford.edu/~knuth/taocp.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="PeterTodd">[PeterTodd]</dt>
+        <dd>
+<span class="refAuthor">Todd, P.</span>, <span class="refTitle">"Merkle Mountain Ranges (bitcoin-dev mailing list)"</span>, <time datetime="2016" class="refDate">2016</time>, <span>&lt;<a href="https://lists.linuxfoundation.org/pipermail/bitcoin-dev/2016-May/012715.html">https://lists.linuxfoundation.org/pipermail/bitcoin-dev/2016-May/012715.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="PostOrderTlog">[PostOrderTlog]</dt>
+        <dd>
+<span class="refAuthor">Cox, R.</span>, <span class="refTitle">"Transparent Logs for Skeptical Clients (Appendix A: Storing the Log)"</span>, <time datetime="2019" class="refDate">2019</time>, <span>&lt;<a href="https://research.swtch.com/tlog#appendix_a">https://research.swtch.com/tlog#appendix_a</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ReyzinYakoubov">[ReyzinYakoubov]</dt>
+        <dd>
+<span class="refAuthor">Reyzin, L.</span> and <span class="refAuthor">S. Yakoubov</span>, <span class="refTitle">"Efficient Asynchronous Accumulators for Distributed PKI"</span>, <time datetime="2015" class="refDate">2015</time>, <span>&lt;<a href="https://eprint.iacr.org/2015/718.pdf">https://eprint.iacr.org/2015/718.pdf</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9054">[RFC9054]</dt>
+        <dd>
+<span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Hash Algorithms"</span>, <span class="seriesInfo">RFC 9054</span>, <span class="seriesInfo">DOI 10.17487/RFC9054</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9054">https://www.rfc-editor.org/rfc/rfc9054</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9162">[RFC9162]</dt>
+      <dd>
+<span class="refAuthor">Laurie, B.</span>, <span class="refAuthor">Messeri, E.</span>, and <span class="refAuthor">R. Stradling</span>, <span class="refTitle">"Certificate Transparency Version 2.0"</span>, <span class="seriesInfo">RFC 9162</span>, <span class="seriesInfo">DOI 10.17487/RFC9162</span>, <time datetime="2021-12" class="refDate">December 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9162">https://www.rfc-editor.org/rfc/rfc9162</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="leaf-value-examples">
+<section id="appendix-A">
+      <h2 id="name-leaf-value-examples">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-leaf-value-examples" class="section-name selfRef">Leaf value examples</a>
+      </h2>
+<p id="appendix-A-1">These values are for MMR_SHA256, computed with <span><a href="#leafvalue" class="internal xref">leaf_value</a> (<a href="#leafvalue" class="auto internal xref">Section 4.3</a>)</span>.
+Index 0 is the first leaf and index 7 the fifth.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-2">
+<pre>
+entry-digest, SHA-256 of the 9 ASCII bytes "content-1":
+  1ef0ae7bbe4ce6c99ab744fe8c275821
+  78d69c660538ef6a4b201cf5a944e17a
+
+ts-leaf-data: empty
+H(ts-leaf-data):
+  e3b0c44298fc1c149afbf4c8996fb924
+  27ae41e4649b934ca495991b7852b855
+
+leaf value at i = 0:
+  60221d6ea9c3744053e7d4d82925dfef
+  8c95e2dc23b89a19000b83a020a34823
+
+leaf value at i = 7:
+  3c3d7e81366a85002245413041b304e7
+  fa4e9f4b2b1909bed538b85484848293
+
+ts-leaf-data: 010102030405060708
+H(ts-leaf-data):
+  3e445cdee8ddfdf42c12523a5b420abb
+  1d013e0706bd28656a73b037fa04ca11
+
+leaf value at i = 0:
+  a6e76b79ceb889049edbc78abd0b144c
+  9b414759e7d36a6fca6bce9a0a6d7176
+
+leaf value at i = 7:
+  ce6e7a53b94b5a566fc8c006a352b8a3
+  afa69b97d56fd25f4486bd99de18714b
+</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="assumed-bit-primitives">
+<section id="appendix-B">
+      <h2 id="name-assumed-bit-primitives">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-assumed-bit-primitives" class="section-name selfRef">Assumed bit primitives</a>
+      </h2>
+<div id="log2floor">
+<section id="appendix-B.1">
+        <h3 id="name-log2floor">
+<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-log2floor" class="section-name selfRef">log2floor</a>
+        </h3>
+<p id="appendix-B.1-1">Returns the floor of log base 2 x<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="appendix-B.1-2">
+<pre>
+  def log2floor(x):
+    return x.bit_length() - 1
+</pre><a href="#appendix-B.1-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="mostsigbit">
+<section id="appendix-B.2">
+        <h3 id="name-most_sig_bit">
+<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-most_sig_bit" class="section-name selfRef">most_sig_bit</a>
+        </h3>
+<p id="appendix-B.2-1">Returns the mask for the most significant bit in pos<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="appendix-B.2-2">
+<pre>
+  def most_sig_bit(pos) -&gt; int:
+    return 1 &lt;&lt; (pos.bit_length() - 1)
+</pre><a href="#appendix-B.2-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-B.2-3">The following primitives are assumed for working with bits as they commonly have library or hardware support.<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="bitlength">
+<section id="appendix-B.3">
+        <h3 id="name-bit_length">
+<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-bit_length" class="section-name selfRef">bit_length</a>
+        </h3>
+<p id="appendix-B.3-1">The minimum number of bits to represent pos. b011 would be 2, b010 would be 2, and b001 would be 1.<a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="appendix-B.3-2">
+<pre>
+  def bit_length(pos):
+    return pos.bit_length()
+</pre><a href="#appendix-B.3-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="allones">
+<section id="appendix-B.4">
+        <h3 id="name-all_ones">
+<a href="#appendix-B.4" class="section-number selfRef">B.4. </a><a href="#name-all_ones" class="section-name selfRef">all_ones</a>
+        </h3>
+<p id="appendix-B.4-1">Tests if all bits, from the most significant that is set, are 1, b0111 would be true, b0101 would be false.<a href="#appendix-B.4-1" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="appendix-B.4-2">
+<pre>
+  def all_ones(pos) -&gt; bool:
+    # most_sig_bit returns a mask, so shifting it left by one
+    # and subtracting one sets every bit below and including it
+    mask = (most_sig_bit(pos) &lt;&lt; 1) - 1
+    return pos == mask
+</pre><a href="#appendix-B.4-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="onescount">
+<section id="appendix-B.5">
+        <h3 id="name-ones_count">
+<a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-ones_count" class="section-name selfRef">ones_count</a>
+        </h3>
+<p id="appendix-B.5-1">Count of set bits.
+For example <code>ones_count(b101)</code> is 2<a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
+<div class="lang-python sourcecode" id="appendix-B.5-2">
+<pre>
+  def ones_count(pos) -&gt; int:
+    return bin(pos).count("1")
+</pre><a href="#appendix-B.5-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-C">
+      <h2 id="name-acknowledgments">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+    </h2>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-D">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Robin Bryce</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:robinbryce@proton.me" class="email">robinbryce@proton.me</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Jon Geater</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:jonathan@bowball-tech.com" class="email">jonathan@bowball-tech.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
