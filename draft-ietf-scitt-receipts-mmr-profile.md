@@ -376,6 +376,9 @@ It is recommended that implementations return a single boolean result for Receip
 A verifier that holds a trusted tree size and accumulator can additionally check that the peak the path implies is one of the peaks of that accumulator, which ties the node to that tree size.
 When it does so, the protected `vds` value MUST equal the `vds` value of the trusted accumulator.
 
+A receipt of inclusion stays valid as the tree grows, and the check above can be made against any trusted accumulator that commits to its peak.
+To make it against a later accumulator, a verifier first verifies the receipt, then extends its path for the accumulator check using a consistency proof from an accumulator containing the receipt's peak, or data from any log replica, including its own, without contacting the log.
+
 ## included_root
 
 The algorithm `included_root` calculates the accumulator peak for the provided proof and node value.
