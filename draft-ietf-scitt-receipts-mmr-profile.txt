@@ -103,7 +103,11 @@ Table of Contents
      B.3.  bit_length
      B.4.  all_ones
      B.5.  ones_count
-   Appendix C.  Acknowledgments
+   Appendix C.  Implementation Status
+     C.1.  sebbi.pro
+     C.2.  Forestrie
+     C.3.  Test vectors
+   Appendix D.  Acknowledgments
    Authors' Addresses
 
 1.  Introduction
@@ -1367,6 +1371,11 @@ Table of Contents
               Accumulators for Distributed PKI", 2015,
               <https://eprint.iacr.org/2015/718.pdf>.
 
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", BCP 205,
+              RFC 7942, DOI 10.17487/RFC7942, July 2016,
+              <https://www.rfc-editor.org/rfc/rfc7942>.
+
    [RFC9054]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
               Hash Algorithms", RFC 9054, DOI 10.17487/RFC9054, August
               2022, <https://www.rfc-editor.org/rfc/rfc9054>.
@@ -1455,7 +1464,82 @@ B.5.  ones_count
      def ones_count(pos) -> int:
        return bin(pos).count("1")
 
-Appendix C.  Acknowledgments
+Appendix C.  Implementation Status
+
+   *Note to the RFC Editor:* please remove this section, and the
+   reference to [RFC7942], before publication.
+
+   This section records the status of known implementations of the
+   protocol defined by this specification at the time of posting of this
+   Internet-Draft, and is based on a proposal described in [RFC7942].
+   The description of implementations in this section is intended to
+   assist the IETF in its decision processes in progressing drafts to
+   RFCs.  Please note that the listing of any individual implementation
+   here does not imply endorsement by the IETF.  Furthermore, no effort
+   has been spent to verify the information presented here that was
+   supplied by IETF contributors.  This is not intended as, and must not
+   be construed to be, a catalog of available implementations or their
+   features.  Readers are advised to note that other implementations may
+   exist.
+
+   According to [RFC7942], "this will allow reviewers and working groups
+   to assign due consideration to documents that have the benefit of
+   running code, which may serve as evidence of valuable experimentation
+   and feedback that have made the implemented protocols more mature.
+   It is up to the individual working groups to use this information as
+   they see fit".
+
+   The information below was last updated on 29 November 2026.
+
+C.1.  sebbi.pro
+
+   *  Organization: Monop Content (https://sebbi.pro
+      (https://sebbi.pro))
+
+   *  URL: https://sebbi.pro/scitt (https://sebbi.pro/scitt)
+
+   *  Maturity: live public transparency service
+
+   *  Coverage: SCRAPI registration and COSE Receipts for MMRs (this
+      document), with test vectors at https://sebbi.pro/scitt/
+      vectors.json (https://sebbi.pro/scitt/vectors.json) (39 leaves,
+      139 inclusion cases, 13 consistency cases, 7 receipts)
+
+   *  Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00;
+      the leaf value change made after -00 is not yet implemented
+
+   *  Contact: Justin Dobson
+
+C.2.  Forestrie
+
+   *  Organization: Forestrie (https://github.com/forestrie
+      (https://github.com/forestrie))
+
+   *  Maturity: prototype
+
+   *  Coverage: the MMR proof algorithms, receipts of consistency, and
+      receipts of inclusion assembled from per-peak receipts signed with
+      each receipt of consistency
+
+   *  Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00,
+      except that inclusion proofs are encoded as a CBOR map; the leaf
+      values and the path length bound added since -00 are not yet
+      implemented
+
+   *  Contact: Robin Bryce
+
+C.3.  Test vectors
+
+   The working group repository runs the python blocks of this document
+   as written, in CI, with tools/check_python_blocks.py.  It compares
+   their results with an independently built MMR, and checks the known-
+   answer values in tools/known-answers.json (https://github.com/ietf-
+   wg-scitt/draft-ietf-scitt-receipts-mmr-profile/tree/main/tools
+   (https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-
+   profile/tree/main/tools)).  Bassem Kudsi contributed the script and
+   the values.
+
+Appendix D.  Acknowledgments
 
 Authors' Addresses
 
