@@ -27,7 +27,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-DRAFT = Path(__file__).resolve().parent.parent / "draft-bryce-cose-receipts-mmr-profile.md"
+DRAFT = Path(__file__).resolve().parent.parent / "draft-ietf-scitt-receipts-mmr-profile.md"
 
 # Described in "Assumed bit primitives" without a python block.
 PROSE_ONLY = {"ones_count": lambda v: bin(v).count("1")}
@@ -283,7 +283,7 @@ def vectors(ns):
                         "proof's tree-size-2 rejects this (see Security Considerations)"}
 
     return {
-        "description": "Known-answer values for draft-bryce-cose-receipts-mmr-profile, "
+        "description": "Known-answer values for draft-ietf-scitt-receipts-mmr-profile, "
                        "computed by running the draft's python blocks "
                        "(tools/check_python_blocks.py). Leaf n = SHA-256(n as 8-byte big-endian).",
         "hash": "SHA-256",

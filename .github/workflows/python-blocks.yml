@@ -3,12 +3,12 @@ name: "Check the python blocks"
 on:
   push:
     paths:
-    - draft-bryce-cose-receipts-mmr-profile.md
+    - draft-ietf-scitt-receipts-mmr-profile.md
     - tools/**
     - .github/workflows/python-blocks.yml
   pull_request:
     paths:
-    - draft-bryce-cose-receipts-mmr-profile.md
+    - draft-ietf-scitt-receipts-mmr-profile.md
     - tools/**
     - .github/workflows/python-blocks.yml
 

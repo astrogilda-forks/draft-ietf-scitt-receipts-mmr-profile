@@ -1,5 +1,5 @@
 {
- "description": "Known-answer values for draft-bryce-cose-receipts-mmr-profile, computed by running the draft's python blocks (tools/check_python_blocks.py). Leaf n = SHA-256(n as 8-byte big-endian).",
+ "description": "Known-answer values for draft-ietf-scitt-receipts-mmr-profile, computed by running the draft's python blocks (tools/check_python_blocks.py). Leaf n = SHA-256(n as 8-byte big-endian).",
  "hash": "SHA-256",
  "mmr39": {
   "leaves": 21,
