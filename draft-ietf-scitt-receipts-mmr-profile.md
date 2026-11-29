@@ -1087,10 +1087,12 @@ The information below was last updated on 29 November 2026.
 
 ## sebbi.pro
 
-A public transparency service at <https://sebbi.pro/scitt> follows SCRAPI and issues receipts under this document, as [reported on the SCITT list](https://mailarchive.ietf.org/arch/msg/scitt/xB_va3LmJMfsQhVnTe3jyPGVxqs/) by Justin Dobson on 21 November 2026.
-It implements draft-ietf-scitt-receipts-mmr-profile-00.
-Its test vectors, at <https://sebbi.pro/scitt/vectors.json>, cover 39 leaves, 139 inclusion cases, 13 consistency cases and 7 receipts.
-Xinghua Zhao re-ran the vectors with independent code ([report](https://mailarchive.ietf.org/arch/msg/scitt/yoX_Db-TwvU5TebSlObVal3Wdas/)), and Andre Neumann recomputed an inclusion path from the service and verified the signature over its peak ([report](https://mailarchive.ietf.org/arch/msg/scitt/JBY6uqAXSndz3dZ71HM9DQeiHFo/)).
+- Organization: Monop Content (<https://sebbi.pro>)
+- URL: <https://sebbi.pro/scitt>
+- Maturity: live public transparency service
+- Coverage: SCRAPI registration and COSE Receipts for MMRs (this document), with test vectors at <https://sebbi.pro/scitt/vectors.json> (39 leaves, 139 inclusion cases, 13 consistency cases, 7 receipts)
+- Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00; the leaf value change made after -00 is not yet implemented
+- Contact: Justin Dobson
 
 ## Forestrie
 
