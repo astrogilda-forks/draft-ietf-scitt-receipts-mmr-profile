@@ -308,7 +308,7 @@ We define `inclusion_proof_path` as
 
 # COSE Receipt of Inclusion
 
-The cbor representation of an inclusion proof is:
+The cbor representation of the protected header of a receipt of inclusion is:
 
 ~~~~ cddl
 protected-header-map = {
