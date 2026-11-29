@@ -463,6 +463,12 @@ Table of Contents
    accumulator; replacing the inclusion proof of such a receipt gives a
    receipt of inclusion for any node under the peak.
 
+   In every receipt of inclusion, whether the transparency service or
+   another party assembles it, the inclusion-proofs MUST be in
+   increasing order of the position of the node each proves.  The order
+   is an encoding and interoperability requirement, not a condition for
+   verifying any single inclusion proof.
+
    The payload MUST be detached.  Detaching the payload forces verifiers
    to recompute the root from the inclusion proof, this protects against
    implementation errors where the signature is verified but the payload
