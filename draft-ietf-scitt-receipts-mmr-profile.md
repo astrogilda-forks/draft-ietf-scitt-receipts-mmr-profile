@@ -79,7 +79,7 @@ informative:
 
 --- abstract
 
-This document defines a new verifiable data structure type for COSE Receipts {{-cose-receipts}} specifically for use with ledgers based on post-order traversal binary Merkle trees and which are designed for high throughput, ease of replication and compatibility with commodity cloud storage.
+This document defines a new verifiable data structure type for COSE Receipts (RFC 9942) specifically for use with ledgers based on post-order traversal binary Merkle trees and which are designed for high throughput, ease of replication and compatibility with commodity cloud storage.
 
 Post-order traversal binary Merkle trees, also known as history trees, are more commonly known as Merkle Mountain Ranges.
 
