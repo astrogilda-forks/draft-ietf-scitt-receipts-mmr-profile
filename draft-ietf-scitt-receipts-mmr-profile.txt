@@ -14,7 +14,7 @@ Expires: 2 June 2027                                    29 November 2026
 Abstract
 
    This document defines a new verifiable data structure type for COSE
-   Receipts [RFC9942] specifically for use with ledgers based on post-
+   Receipts (RFC 9942) specifically for use with ledgers based on post-
    order traversal binary Merkle trees and which are designed for high
    throughput, ease of replication and compatibility with commodity
    cloud storage.
