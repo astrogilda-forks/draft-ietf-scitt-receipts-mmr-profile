@@ -5,7 +5,7 @@
 SCITT                                                           R. Bryce
 Internet-Draft                                                          
 Intended status: Standards Track                               J. Geater
-Expires: 2 June 2027                                    29 November 2026
+Expires: 5 June 2027                                     2 December 2026
 
 
                          COSE Receipts for MMRs
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 2 June 2027.
+   This Internet-Draft will expire on 5 June 2027.
 
 Copyright Notice
 
@@ -503,11 +503,11 @@ Table of Contents
    Perform the following, in order.  Verification fails if any step
    fails.
 
-   1.  Decode the protected header.  It MUST be deterministically
-       encoded as required in COSE Receipt of Consistency (Section 8);
-       the vds value MUST be one the verifier supports, see Description
-       of the Verifiable Data Structure (Section 3).  Labels the
-       verifier does not recognise are skipped.
+   1.  Decode the protected header.  It MUST be encoded as required in
+       COSE Receipt of Consistency (Section 8); the vds value MUST be
+       one the verifier supports, see Description of the Verifiable Data
+       Structure (Section 3).  Labels the verifier does not recognise
+       are skipped.
 
    2.  index_height (Section 10.1) of the index plus the length of the
        inclusion-path MUST NOT exceed 62, the greatest height of a peak
@@ -702,21 +702,27 @@ Table of Contents
    receipt of consistency under this profile that omits the protected
    tree-size-2 MUST be rejected.
 
-   The protected header MUST be encoded as deterministic CBOR
-   (Section 4.2.1 of [RFC8949]): definite lengths only, arguments in
-   shortest form, and keys sorted in the bytewise lexicographic order of
-   their encodings.  The protected header map MUST occupy the whole of
-   the protected header byte string.  A verifier MUST reject a receipt
-   whose protected header is not so encoded, contains duplicate labels,
-   or contains bytes beyond the protected header map.  A verifier MUST
-   ignore protected header labels it does not recognise, whatever the
-   type of their values, unless the label is listed in the crit header
-   parameter (Section 3.1 of [RFC9052]). tree-size-2 need not be listed
-   in crit; a receipt that omits it is rejected regardless.  These
-   requirements give the protected header a single encoding, so that a
-   verifier can meet the duplicate-label prohibition of Section 9 of
-   [RFC9052], by checking that labels strictly increase, without a
-   general CBOR decoder.
+   The head of the protected header map and its labels MUST be encoded
+   as Section 9 of [RFC9052] requires of the structures it covers: with
+   definite lengths, and with each argument of the minimum possible
+   length.  The labels MUST also be sorted in the bytewise lexicographic
+   order of their encodings (Section 4.2.1 of [RFC8949]).  The protected
+   header map MUST occupy the whole of the protected header byte string.
+   These requirements apply to the map and its labels only: the value of
+   a label need only be well-formed CBOR.  A verifier MUST reject a
+   receipt whose protected header is not so encoded, contains duplicate
+   labels, or contains bytes beyond the protected header map.  A
+   verifier MUST ignore protected header labels it does not recognise,
+   whatever the type of their values, unless the label is listed in the
+   crit header parameter (Section 3.1 of [RFC9052]).  A verifier reads
+   the value of a label it recognises by value, whatever its encoding,
+   and steps over the value of a label it does not recognise, neither
+   checking nor relying on anything in it. tree-size-2 need not be
+   listed in crit; a receipt that omits it is rejected regardless.
+   These requirements give the labels of the protected header a single
+   order and encoding, so that a verifier can meet the duplicate-label
+   prohibition of Section 9 of [RFC9052] in one pass, comparing each
+   label only with the one before it.
 
    The unprotected header for a consistency proof signature is:
 
@@ -765,10 +771,10 @@ Table of Contents
    Perform the following, in order.  Verification fails if any step
    fails.
 
-   1.  Decode the protected header.  It MUST be deterministically
-       encoded as required in COSE Receipt of Consistency (Section 8);
-       tree-size-2 MUST be present and MUST be an unsigned integer.
-       Labels the verifier does not recognise are skipped.
+   1.  Decode the protected header.  It MUST be encoded as required in
+       COSE Receipt of Consistency (Section 8); tree-size-2 MUST be
+       present and MUST be an unsigned integer.  Labels the verifier
+       does not recognise are skipped.
 
    2.  The protected vds value MUST equal the trusted vds value.
 
