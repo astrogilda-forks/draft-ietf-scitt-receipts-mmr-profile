@@ -702,26 +702,27 @@ Table of Contents
    receipt of consistency under this profile that omits the protected
    tree-size-2 MUST be rejected.
 
-   The protected header MUST be encoded with definite lengths only.  The
-   head of the protected header map and its labels MUST be encoded with
-   arguments in shortest form, and the labels MUST be sorted in the
-   bytewise lexicographic order of their encodings (Section 4.2.1 of
-   [RFC8949]).  The protected header map MUST occupy the whole of the
-   protected header byte string.  A verifier MUST reject a receipt whose
-   protected header is not so encoded, contains duplicate labels, or
-   contains bytes beyond the protected header map.  A verifier MUST
-   ignore protected header labels it does not recognise, whatever the
-   type of their values, unless the label is listed in the crit header
-   parameter (Section 3.1 of [RFC9052]).  Apart from definite lengths,
-   this document places no requirement on how the value of a label is
-   encoded, and a verifier steps over the value of a label it does not
-   recognise without checking it. tree-size-2 need not be listed in
-   crit; a receipt that omits it is rejected regardless.  These
-   requirements give the labels of the protected header a single order
-   and encoding, so that a verifier can meet the duplicate-label
-   prohibition of Section 9 of [RFC9052] by checking that labels
-   strictly increase, and can step over the values it does not read,
-   without a general CBOR decoder.
+   The head of the protected header map and its labels MUST be encoded
+   as Section 9 of [RFC9052] requires of the structures it covers: with
+   definite lengths, and with each argument of the minimum possible
+   length.  The labels MUST also be sorted in the bytewise lexicographic
+   order of their encodings (Section 4.2.1 of [RFC8949]).  The protected
+   header map MUST occupy the whole of the protected header byte string.
+   These requirements apply to the map and its labels only: the value of
+   a label need only be well-formed CBOR.  A verifier MUST reject a
+   receipt whose protected header is not so encoded, contains duplicate
+   labels, or contains bytes beyond the protected header map.  A
+   verifier MUST ignore protected header labels it does not recognise,
+   whatever the type of their values, unless the label is listed in the
+   crit header parameter (Section 3.1 of [RFC9052]).  A verifier reads
+   the value of a label it recognises by value, whatever its encoding,
+   and steps over the value of a label it does not recognise, neither
+   checking nor relying on anything in it. tree-size-2 need not be
+   listed in crit; a receipt that omits it is rejected regardless.
+   These requirements give the labels of the protected header a single
+   order and encoding, so that a verifier can meet the duplicate-label
+   prohibition of Section 9 of [RFC9052] in one pass, comparing each
+   label only with the one before it.
 
    The unprotected header for a consistency proof signature is:
 
