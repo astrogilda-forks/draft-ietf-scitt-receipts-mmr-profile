@@ -367,7 +367,7 @@ The verifier does not need to check that the index is that of a leaf; see [](#le
 Perform the following, in order.
 Verification fails if any step fails.
 
-1. Decode the protected header. It MUST be deterministically encoded as required in [COSE Receipt of Consistency](#cose-receipt-of-consistency); the `vds` value MUST be one the verifier supports, see [Description of the Verifiable Data Structure](#description-of-the-verifiable-data-structure). Labels the verifier does not recognise are skipped.
+1. Decode the protected header. It MUST be encoded as required in [COSE Receipt of Consistency](#cose-receipt-of-consistency); the `vds` value MUST be one the verifier supports, see [Description of the Verifiable Data Structure](#description-of-the-verifiable-data-structure). Labels the verifier does not recognise are skipped.
 1. [index_height](#indexheight) of the index plus the length of the inclusion-path MUST NOT exceed 62, the greatest height of a peak ([](#conventions-and-definitions)).
 1. Apply [included_root](#includedroot) to the index, the value and the inclusion-path. The result is the peak the path implies.
 1. Set the COSE Sign1 payload to the bytes of that peak and verify the signature of the COSE Sign1.
@@ -525,12 +525,15 @@ protected-header-map = {
 tree-size-1 is not carried in the protected header: the verifier holds the tree size and accumulator it verifies consistency from, as described in [Verifying the Receipt of consistency](#verifying-the-receipt-of-consistency).
 A receipt of consistency under this profile that omits the protected tree-size-2 MUST be rejected.
 
-The protected header MUST be encoded as deterministic CBOR ({{Section 4.2.1 of RFC8949}}): definite lengths only, arguments in shortest form, and keys sorted in the bytewise lexicographic order of their encodings.
+The head of the protected header map and its labels MUST be encoded as {{Section 9 of RFC9052}} requires of the structures it covers: with definite lengths, and with each argument of the minimum possible length.
+The labels MUST also be sorted in the bytewise lexicographic order of their encodings ({{Section 4.2.1 of RFC8949}}).
 The protected header map MUST occupy the whole of the protected header byte string.
+These requirements apply to the map and its labels only: the value of a label need only be well-formed CBOR.
 A verifier MUST reject a receipt whose protected header is not so encoded, contains duplicate labels, or contains bytes beyond the protected header map.
 A verifier MUST ignore protected header labels it does not recognise, whatever the type of their values, unless the label is listed in the crit header parameter ({{Section 3.1 of RFC9052}}).
+A verifier reads the value of a label it recognises by value, whatever its encoding, and steps over the value of a label it does not recognise, neither checking nor relying on anything in it.
 tree-size-2 need not be listed in crit; a receipt that omits it is rejected regardless.
-These requirements give the protected header a single encoding, so that a verifier can meet the duplicate-label prohibition of {{Section 9 of RFC9052}}, by checking that labels strictly increase, without a general CBOR decoder.
+These requirements give the labels of the protected header a single order and encoding, so that a verifier can meet the duplicate-label prohibition of {{Section 9 of RFC9052}} in one pass, comparing each label only with the one before it.
 
 The unprotected header for a consistency proof signature is:
 
@@ -566,7 +569,7 @@ A verifier MAY nevertheless choose to accept such a receipt, for example after a
 Perform the following, in order.
 Verification fails if any step fails.
 
-1. Decode the protected header. It MUST be deterministically encoded as required in [COSE Receipt of Consistency](#cose-receipt-of-consistency); tree-size-2 MUST be present and MUST be an unsigned integer. Labels the verifier does not recognise are skipped.
+1. Decode the protected header. It MUST be encoded as required in [COSE Receipt of Consistency](#cose-receipt-of-consistency); tree-size-2 MUST be present and MUST be an unsigned integer. Labels the verifier does not recognise are skipped.
 1. The protected `vds` value MUST equal the trusted `vds` value.
 1. The protected tree-size-2 MUST equal tree-size-2 of the last consistency-proof.
 1. tree-size-1 of the first consistency-proof MUST equal the trusted tree size.
