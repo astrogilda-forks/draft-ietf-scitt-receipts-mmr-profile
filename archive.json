@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T14:35:57.246316+00:00",
+  "timestamp": "2026-12-03T23:58:36.357348+00:00",
   "repo": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
   "labels": [
     {
@@ -3027,6 +3027,81 @@
       },
       "comments": [],
       "reviews": []
+    },
+    {
+      "number": 88,
+      "id": "PR_kwDOO_kfWc8AAAABTanIqw",
+      "title": "Keep the label rule; drop determinism inside protected header values",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/88",
+      "state": "MERGED",
+      "author": "robinbryce",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Section 8 (COSE Receipt of Consistency) of draft-ietf-scitt-receipts-mmr-profile-01 (-01 below) requires the whole protected header to be deterministic CBOR ([RFC 8949 \u00a74.2.1](https://www.rfc-editor.org/rfc/rfc8949.html#section-4.2.1)). The first step of both verification procedures applies that rule. It has two parts, and they have opposite effects on a verifier.\n\n- **Kept: the map and its labels.**\n  - The head of the protected header map and its labels are encoded as [RFC 9052 \u00a79](https://www.rfc-editor.org/rfc/rfc9052.html#section-9) requires of the structures it covers: definite lengths and minimum-length arguments. The labels sit in bytewise order, and the map fills the protected byte string.\n  - That is what lets a verifier meet the duplicate-label prohibition of RFC 9052 \u00a79 in one pass. It compares each label's encoding only with the one before it, without decoding labels to values or remembering every label seen.\n- **Dropped: every requirement inside label values.**\n  - For a value it does not read, -01 makes a verifier check map key order at every depth, shortest-form integers and lengths, shortest-form floats and definite lengths.\n  - COSE, COSE Receipts, SCITT and the CCF profile ask a verifier only to step over such a value.\n\nThe result is RFC 9052 \u00a79's encoding restrictions applied to the protected header map and its labels, plus the requirement that the labels be sorted.\n\nThis matters because [RFC 9943 \u00a76](https://www.rfc-editor.org/rfc/rfc9943.html) requires CWT Claims (label 15) in a receipt's protected header: a map holding `iss` and `sub`. Under -01, every issuer must encode that map deterministically and every verifier must check it, although no verifier of this profile reads it. A constrained verifier pays for those checks on every receipt, for example a smart contract that checks receipts on chain.\n\n### What changes\n\n- In both verification procedures, step 1 says \"encoded as required in\" instead of \"deterministically encoded as required in\".\n- Section 8 now:\n  - requires the map head and its labels to use definite lengths and minimum-length arguments, as RFC 9052 \u00a79 does for the structures it covers, and the labels to be in bytewise order;\n  - says the value of a label need only be well-formed CBOR;\n  - says a verifier reads the value of a label it recognises by value, whatever its encoding, and steps over the value of a label it does not recognise, neither checking nor relying on anything in it.\n- The closing sentence says what the rules fix: the order and encoding of the labels, which give the one-pass duplicate check.\n\n### Why values are unconstrained\n\nThe first revision of this PR kept definite lengths throughout the header, values included. Review asked that the rule bind only the top level: a verifier steps over a value it does not understand, and the value can be anything internally.\n\n- **Issuers are free to use any encoder.** An issuer can encode CWT Claims, or any other value, with whatever CBOR or CWT library it uses. Deterministic CBOR has subtly incompatible variants; the only order this document names is bytewise, and only for labels.\n- **A verifier with a CBOR library pays nothing.** Stepping over a well-formed item, indefinite lengths included, is what a generic decoder already does ([RFC 8949 Appendix C](https://www.rfc-editor.org/rfc/rfc8949.html#appendix-C)).\n- **A hand-written skip pays a little.** It must handle the break code: a break with no indefinite item open, a map with an odd number of items before its break, a chunk of the wrong type, and truncation before the break. A header that carries no nested value costs it nothing extra.\n- **A requirement on a value no verifier reads is not a security boundary.** A verifier must treat such a value as unknown whatever the document says of it, so constraining its encoding adds checks without adding integrity.\n\n### Compatibility\n\nThe change only relaxes the rules, so every receipt valid under -01 stays valid, and -01 issuers stay conformant. A verifier that checks values deeply, including for definite lengths, rejects some receipts this text allows, and would need to relax.\n\n### Alignment\n\n| Document | What it requires of the protected header's contents | -01 | With this change |\n|---|---|---|---|\n| RFC 9052 | Definite lengths and minimum-length arguments only for `Sig_structure`, `Enc_structure` and `MAC_structure` (\u00a79); no duplicate labels | Stricter throughout | \u00a79's restrictions on the header map and its labels, plus sorted labels |\n| RFC 9942 | Nothing beyond RFC 9052 | Stricter throughout | As above |\n| RFC 9943 | No encoding rule; CWT Claims (label 15) required | CWT Claims must be deterministic and checked | Any CWT encoder's output |\n| [CCF profile -06](https://datatracker.ietf.org/doc/html/draft-ietf-scitt-receipts-ccf-profile-06) | No encoding rule; \u00a73.1 allows additional header parameters defined by the application | Stricter throughout | As for RFC 9052 |\n\n### Duplicate keys inside an unread value\n\nRFC 9052 \u00a79 says applications MUST NOT parse and process a message that uses a label twice as a key in a single map. A verifier steps over a nested map without looking for duplicate keys in it: a value it neither checks nor relies on is neither parsed nor processed. Looking would also bring back the per-key memory that the ordered-label rule exists to avoid. The text now settles this, where the first revision left it for discussion.\n\nThe document was not rendered locally, because kramdown-rfc and xml2rfc are not installed; the repository's build renders it.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-12-02T01:28:05Z",
+      "updatedAt": "2026-12-02T14:06:47Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "674e251f251bda638e807d44cb2f7dd81033c824",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "robin/protected-header-values",
+      "headRefOid": "c882cd0d63dfb7bdb8871643d1bb081f423d7094",
+      "closedAt": "2026-12-02T14:06:47Z",
+      "mergedAt": "2026-12-02T14:06:47Z",
+      "mergedBy": "robinbryce",
+      "mergeCommit": {
+        "oid": "9a59a3d59d6c0d794f4b077a64a6e2f703b8a626"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABbo_OTw",
+          "commit": {
+            "abbreviatedOid": "fb49974"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-02T11:30:10Z",
+          "updatedAt": "2026-12-02T11:30:10Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABbpGE4Q",
+          "commit": {
+            "abbreviatedOid": "fb49974"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T11:38:41Z",
+          "updatedAt": "2026-12-02T11:38:41Z",
+          "comments": [
+            {
+              "originalPosition": 14,
+              "body": "I think this restriction is only necessary for the top-level, not recursively for the entire phdr. The motivation is to allow a decoder to skip value it does not need to understand, they can be anything internally.",
+              "createdAt": "2026-12-02T11:38:41Z",
+              "updatedAt": "2026-12-02T11:38:41Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABbrVz-A",
+          "commit": {
+            "abbreviatedOid": "c882cd0"
+          },
+          "author": "achamayou",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-02T14:05:11Z",
+          "updatedAt": "2026-12-02T14:05:11Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
