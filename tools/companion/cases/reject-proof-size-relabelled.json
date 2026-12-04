@@ -1,0 +1,29 @@
+{
+  "why": "The honest 7 to 8 material with the unprotected tree-size-2 rewritten to 10. consistent_roots accepts it at 10 and the final accumulator is the signed one; only the comparison with the signed tree-size-2 (8) rejects it. This is known-answers.json confusable_sizes[0] as a receipt.",
+  "cites": "The protected tree-size-2 MUST equal tree-size-2 of the last consistency-proof.",
+  "parent": null,
+  "trusted": {
+    "vds": -65934,
+    "size": 7,
+    "accumulator": [
+      "f4a7408c95d66ca7285976c7dd78b05ef8ea68f5d869597dbadac87d9a5a6ec8"
+    ]
+  },
+  "protected": "a3012619018b3a0001018d3a0001018c08",
+  "consistency-proofs": [
+    {
+      "tree-size-1": 7,
+      "tree-size-2": 10,
+      "consistency-paths": [
+        []
+      ],
+      "right-peaks": [
+        "c715f5ef0a7ea219905f476cb250be059cf528489f97e45739a6b36611755c24"
+      ]
+    }
+  ],
+  "signed-payload": [
+    "f4a7408c95d66ca7285976c7dd78b05ef8ea68f5d869597dbadac87d9a5a6ec8",
+    "c715f5ef0a7ea219905f476cb250be059cf528489f97e45739a6b36611755c24"
+  ]
+}

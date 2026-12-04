@@ -1,0 +1,31 @@
+{
+  "why": "The protected header has alg and vds and no tree-size-2.",
+  "cites": "A receipt of consistency under this profile that omits the protected tree-size-2 MUST be rejected.",
+  "parent": "accept-one-proof",
+  "trusted": {
+    "vds": -65934,
+    "size": 7,
+    "accumulator": [
+      "f4a7408c95d66ca7285976c7dd78b05ef8ea68f5d869597dbadac87d9a5a6ec8"
+    ]
+  },
+  "protected": "a2012619018b3a0001018d",
+  "consistency-proofs": [
+    {
+      "tree-size-1": 7,
+      "tree-size-2": 16,
+      "consistency-paths": [
+        [
+          "ce8e259cdc0f50ece61a8e02bded94c42844e198aa9d282ad0d922d40fd012fa"
+        ]
+      ],
+      "right-peaks": [
+        "f29a67495e45b8fbde8250162df40a215964e0b7a64b1ded580607b8d01a2e50"
+      ]
+    }
+  ],
+  "signed-payload": [
+    "83799e278dd150b766d71db09de4f61df7fe2545c00752532cb9fece73b7d1ca",
+    "f29a67495e45b8fbde8250162df40a215964e0b7a64b1ded580607b8d01a2e50"
+  ]
+}

@@ -1,0 +1,33 @@
+name: "Check the receipt-of-consistency cases"
+
+on:
+  push:
+    paths:
+    - draft-ietf-scitt-receipts-mmr-profile.md
+    - tools/**
+    - .github/workflows/companion-cases.yml
+  pull_request:
+    paths:
+    - draft-ietf-scitt-receipts-mmr-profile.md
+    - tools/**
+    - .github/workflows/companion-cases.yml
+
+jobs:
+  check:
+    name: "Verify each case with the draft's steps"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - name: "Checkout"
+      uses: actions/checkout@v4
+
+    - name: "The cases are what the generator writes from the draft's python"
+      run: python3 tools/companion/gen_cases.py --check
+
+    - name: "Each case gets its expected verdict"
+      uses: probityai/agent-evidence-vectors@67bf0158810bd224f50f9d6ee4689d8ea3ce2e6f # v0.40.0
+      with:
+        verifier: python3 tools/companion/verify_receipt.py
+        expected-verdicts: tools/companion/verify-expected.txt
+        cases: tools/companion/cases

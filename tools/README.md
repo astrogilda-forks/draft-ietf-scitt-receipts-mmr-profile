@@ -29,3 +29,30 @@ leaf, with empty ts-leaf-data and, as its entry-digest, SHA-256 of n as an
 The script supplies nothing but the `hashlib` module, which the blocks use
 without importing it. The check fails if a python block is not a function
 definition, or if the blocks call a function that none of them defines.
+
+## Receipt-of-consistency cases
+
+`companion/` holds 21 cases for "Verifying the Receipt of consistency", the part
+of the draft the python blocks leave to prose: the protected header encoding
+rules, the vds and tree-size-2 comparisons, the start from the trusted size,
+the chaining of several proofs, and the right-peaks count. Each case is a
+decoded receipt (the protected header as its bytes, the consistency proofs as
+JSON), a trusted state and the accumulator the signature covers, so the
+signature step reduces to comparing that accumulator with the one the proofs
+complete. Each reject case is one change to an accept case and cites the
+sentence it tests.
+
+`companion/verify_receipt.py` follows the verification steps in order, with
+the draft's own `consistent_roots`, and exits 0 for valid and 1 for invalid.
+`companion/gen_cases.py` writes the cases from the reference MMR above and the
+draft's `consistency_proof_paths`; `--check` fails when the files on disk
+differ from a fresh build.
+
+    python3 tools/companion/gen_cases.py --check
+    python3 tools/companion/verify_receipt.py tools/companion/cases/accept-one-proof.json
+
+The workflow runs every case through `verify_receipt.py` and compares each
+answer with `companion/verify-expected.txt`. It also runs an always-accept and
+an always-reject control, so a verifier that answers the same for every case
+cannot pass. vds is TBD_1 in the draft; the cases use -65934 in its place, and
+only its equality with the trusted value is tested.
