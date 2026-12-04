@@ -29,5 +29,5 @@ jobs:
       uses: probityai/agent-evidence-vectors@67bf0158810bd224f50f9d6ee4689d8ea3ce2e6f # v0.40.0
       with:
         verifier: python3 tools/companion/verify_receipt.py
-        expected-verdicts: tools/companion/verify-expected.txt
+        expected-verdicts: tools/companion/expected-verdicts
         cases: tools/companion/cases

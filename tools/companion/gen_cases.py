@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the receipt-of-consistency cases and their expected verdicts.
 
-    python3 tools/companion/gen_cases.py           # write cases/ and verify-expected.txt
+    python3 tools/companion/gen_cases.py           # write cases/ and expected-verdicts
     python3 tools/companion/gen_cases.py --check   # fail if the files differ from a fresh build
 
 Every node value comes from the independent reference MMR in
@@ -194,7 +194,7 @@ def build():
 
 def render(cases):
     files = {f"cases/{name}.json": json.dumps(c, indent=2) + "\n" for name, (_, c) in sorted(cases.items())}
-    files["verify-expected.txt"] = "".join(f"{name}.json {v}\n" for name, (v, _) in sorted(cases.items()))
+    files["expected-verdicts"] = "".join(f"{name}.json {v}\n" for name, (v, _) in sorted(cases.items()))
     return files
 
 

@@ -52,7 +52,7 @@ differ from a fresh build.
     python3 tools/companion/verify_receipt.py tools/companion/cases/accept-one-proof.json
 
 The workflow runs every case through `verify_receipt.py` and compares each
-answer with `companion/verify-expected.txt`. It also runs an always-accept and
+answer with `companion/expected-verdicts`. It also runs an always-accept and
 an always-reject control, so a verifier that answers the same for every case
 cannot pass. vds is TBD_1 in the draft; the cases use -65934 in its place, and
 only its equality with the trusted value is tested.
