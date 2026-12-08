@@ -5,7 +5,7 @@
 SCITT                                                           R. Bryce
 Internet-Draft                                                          
 Intended status: Standards Track                               J. Geater
-Expires: 7 June 2027                                     4 December 2026
+Expires: 11 June 2027                                    8 December 2026
 
 
                          COSE Receipts for MMRs
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 June 2027.
+   This Internet-Draft will expire on 11 June 2027.
 
 Copyright Notice
 
