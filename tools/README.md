@@ -26,13 +26,16 @@ leaf, with empty ts-leaf-data and, as its entry-digest, SHA-256 of n as an
     python3 tools/check_python_blocks.py --check-vectors tools/known-answers.json
     python3 tools/check_python_blocks.py --write-vectors tools/known-answers.json
 
+The time limit uses SIGALRM. Where the platform has none, as on Windows, the
+checks run without it and the script says so.
+
 The script supplies nothing but the `hashlib` module, which the blocks use
 without importing it. The check fails if a python block is not a function
 definition, or if the blocks call a function that none of them defines.
 
 ## Receipt-of-consistency cases
 
-`companion/` holds 21 cases for "Verifying the Receipt of consistency", the part
+`companion/` holds 29 cases for "Verifying the Receipt of consistency", the part
 of the draft the python blocks leave to prose: the protected header encoding
 rules, the vds and tree-size-2 comparisons, the start from the trusted size,
 the chaining of several proofs, and the right-peaks count. Each case is a
@@ -41,6 +44,21 @@ JSON), a trusted state and the accumulator the signature covers, so the
 signature step reduces to comparing that accumulator with the one the proofs
 complete. Each reject case is one change to an accept case and cites the
 sentence it tests.
+
+Each case names in `mechanism` the check that decides it: `protected-header`,
+`size-binding`, `trusted-state`, `proof-chain` or `proof-material`. Only the
+last needs a hash, so a score is worth reading by mechanism and not only as a
+total. The generator fails if one mechanism holds more than half of the reject
+cases, or if an accept case has no reject case of its own mechanism.
+
+The `size-binding` cases relabel an honest proof with every other size that
+`consistent_roots` accepts for it, from MMR(7) up to 15 leaves. The sizes are
+generated, not picked: right-peaks carry no height, so with f the height at
+which the trusted peaks stop moving, an honest target with p of its f low leaf
+bits set has C(f, p) - 1 other sizes. The generator checks that rule against
+`consistent_roots` for every pair of sizes up to 21 leaves. The rule for a
+verifier is one line: take the size from the signed protected header, compare
+it with the proof's, and never record the size the proof declares by itself.
 
 `companion/verify_receipt.py` follows the verification steps in order, with
 the draft's own `consistent_roots`, and exits 0 for valid and 1 for invalid.

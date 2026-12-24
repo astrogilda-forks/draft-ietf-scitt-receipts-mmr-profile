@@ -1,6 +1,7 @@
 {
   "why": "tree-size-2 is 16 in a three-byte encoding. The encoding rules bind the map and its labels; a recognised label is read by value, whatever its encoding.",
   "cites": "the value of a label need only be well-formed CBOR",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

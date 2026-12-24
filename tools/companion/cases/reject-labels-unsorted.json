@@ -1,6 +1,7 @@
 {
   "why": "vds (395) is encoded before alg (1).",
   "cites": "The labels MUST also be sorted in the bytewise lexicographic order of their encodings",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

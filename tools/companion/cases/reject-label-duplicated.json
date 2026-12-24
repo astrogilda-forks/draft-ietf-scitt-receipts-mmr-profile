@@ -1,6 +1,7 @@
 {
   "why": "tree-size-2 appears twice with the same value.",
   "cites": "A verifier MUST reject a receipt whose protected header ... contains duplicate labels",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

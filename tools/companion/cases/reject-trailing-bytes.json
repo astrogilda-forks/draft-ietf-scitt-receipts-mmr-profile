@@ -1,6 +1,7 @@
 {
   "why": "One byte (0x00) follows the protected header map.",
   "cites": "contains bytes beyond the protected header map",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

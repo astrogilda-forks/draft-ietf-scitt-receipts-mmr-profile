@@ -1,6 +1,7 @@
 {
   "why": "Two proofs, 7 to 10 then 10 to 16, but the protected tree-size-2 is 10, the first proof's.",
   "cites": "The protected tree-size-2 MUST equal tree-size-2 of the last consistency-proof.",
+  "mechanism": "size-binding",
   "parent": "accept-two-proofs",
   "trusted": {
     "vds": -65934,

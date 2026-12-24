@@ -1,6 +1,7 @@
 {
   "why": "Two proofs, 7 to 10 then 10 to 16, folded in order; the protected tree-size-2 is the last proof's.",
   "cites": "Verifying the Receipt of consistency, step 6",
+  "mechanism": "proof-chain",
   "parent": null,
   "trusted": {
     "vds": -65934,

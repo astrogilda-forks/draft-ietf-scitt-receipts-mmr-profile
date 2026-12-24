@@ -1,6 +1,7 @@
 {
   "why": "One honest proof from a trusted MMR(7) to MMR(16), with the one right-peak it needs.",
   "cites": "Verifying the Receipt of consistency, steps 1 to 7",
+  "mechanism": "proof-material",
   "parent": null,
   "trusted": {
     "vds": -65934,

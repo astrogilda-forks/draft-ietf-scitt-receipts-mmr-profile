@@ -331,13 +331,18 @@ def main():
     ap.add_argument("--leaves", type=int, default=256)
     ap.add_argument("--write-vectors")
     ap.add_argument("--check-vectors")
-    ap.add_argument("--timeout", type=int, default=120, help="seconds before a non-terminating block counts as a failure")
+    ap.add_argument("--timeout", type=int, default=120, help="seconds before a non-terminating block counts as a failure (not enforced without SIGALRM)")
     a = ap.parse_args()
 
     def timed_out(*_):
         raise TimeoutError(f"no result after {a.timeout}s: a block does not terminate")
-    signal.signal(signal.SIGALRM, timed_out)
-    signal.alarm(a.timeout)
+    # SIGALRM is Unix only. Elsewhere the checks run without the time limit.
+    has_alarm = hasattr(signal, "SIGALRM")
+    if has_alarm:
+        signal.signal(signal.SIGALRM, timed_out)
+        signal.alarm(a.timeout)
+    else:
+        print("note: no SIGALRM on this platform, so --timeout is not enforced")
     try:
         ns = load(a.draft)
         ok = run_checks(ns, a.leaves)
@@ -347,7 +352,8 @@ def main():
         print("FAILED")
         return 1
     finally:
-        signal.alarm(0)
+        if has_alarm:
+            signal.alarm(0)
     if a.write_vectors:
         Path(a.write_vectors).write_text(json.dumps(v, indent=1) + "\n")
         print(f"wrote {a.write_vectors}")

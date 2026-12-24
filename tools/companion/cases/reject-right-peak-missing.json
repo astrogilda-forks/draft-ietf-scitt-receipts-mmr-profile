@@ -1,6 +1,7 @@
 {
   "why": "The 7 to 16 proof with its one right-peak dropped. The count check rejects it before the signature step is reached.",
   "cites": "The length of right-peaks MUST equal nright.",
+  "mechanism": "proof-material",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

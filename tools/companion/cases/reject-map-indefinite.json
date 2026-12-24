@@ -1,6 +1,7 @@
 {
   "why": "The protected header map has an indefinite length.",
   "cites": "with definite lengths",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

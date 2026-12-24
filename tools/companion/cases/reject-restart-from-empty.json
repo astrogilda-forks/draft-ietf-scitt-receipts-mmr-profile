@@ -1,6 +1,7 @@
 {
   "why": "The verifier holds MMR(7); the receipt proves 0 to 16, starting again from the empty tree.",
   "cites": "including a receipt that starts from the empty tree once a later state is held",
+  "mechanism": "trusted-state",
   "parent": "accept-from-empty-tree",
   "trusted": {
     "vds": -65934,

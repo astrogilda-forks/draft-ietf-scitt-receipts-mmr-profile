@@ -1,6 +1,7 @@
 {
   "why": "The protected header has alg and vds and no tree-size-2.",
   "cites": "A receipt of consistency under this profile that omits the protected tree-size-2 MUST be rejected.",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

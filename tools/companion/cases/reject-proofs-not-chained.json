@@ -1,6 +1,7 @@
 {
   "why": "Two proofs, 7 to 10 then 8 to 16: the second does not start where the first ended.",
   "cites": "tree-size-1 of the proof MUST equal sizefrom.",
+  "mechanism": "proof-chain",
   "parent": "accept-two-proofs",
   "trusted": {
     "vds": -65934,

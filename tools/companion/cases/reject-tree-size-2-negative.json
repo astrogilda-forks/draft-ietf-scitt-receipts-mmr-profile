@@ -1,6 +1,7 @@
 {
   "why": "tree-size-2 is the negative integer -17 (major type 1).",
   "cites": "tree-size-2 MUST be present and MUST be an unsigned integer",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

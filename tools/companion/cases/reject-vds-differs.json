@@ -1,6 +1,7 @@
 {
   "why": "The protected vds is not the trusted vds.",
   "cites": "The protected vds value MUST equal the trusted vds value.",
+  "mechanism": "trusted-state",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

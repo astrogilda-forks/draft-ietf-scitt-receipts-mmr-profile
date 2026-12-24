@@ -1,6 +1,7 @@
 {
   "why": "crit lists -70000, a label this profile does not define, which is present.",
   "cites": "unless the label is listed in the crit header parameter (Section 3.1 of RFC 9052)",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

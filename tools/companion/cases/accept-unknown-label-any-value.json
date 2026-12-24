@@ -1,6 +1,7 @@
 {
   "why": "An unrecognised label, not in crit, whose value is an indefinite-length map with a non-minimal integer inside: well-formed CBOR, stepped over unread.",
   "cites": "Labels the verifier does not recognise are skipped",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

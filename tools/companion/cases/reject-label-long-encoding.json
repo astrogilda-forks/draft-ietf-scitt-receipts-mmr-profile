@@ -1,6 +1,7 @@
 {
   "why": "alg's label 1 is encoded in two bytes (0x18 0x01).",
   "cites": "with each argument of the minimum possible length",
+  "mechanism": "protected-header",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

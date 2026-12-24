@@ -1,6 +1,7 @@
 {
   "why": "The verifier holds MMR(10); the receipt proves 7 to 16, from a state older than the one held. Every proof in it is correct.",
   "cites": "tree-size-1 of the first consistency-proof MUST equal the trusted tree size.",
+  "mechanism": "trusted-state",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

@@ -1,6 +1,7 @@
 {
   "why": "Every proof step passes; the signature covers an accumulator whose last peak differs from the one the proof completes.",
   "cites": "Use the final accumulator accumulatorfrom as the detached payload and verify the signature",
+  "mechanism": "proof-material",
   "parent": "accept-one-proof",
   "trusted": {
     "vds": -65934,

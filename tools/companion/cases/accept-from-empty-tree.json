@@ -1,6 +1,7 @@
 {
   "why": "Verification from the empty tree: no paths, and every peak of MMR(16) arrives as a right-peak.",
   "cites": "The empty tree, with tree size 0 and an empty accumulator, is a valid trusted state",
+  "mechanism": "trusted-state",
   "parent": null,
   "trusted": {
     "vds": -65934,
